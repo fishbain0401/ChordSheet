@@ -181,6 +181,59 @@
       }
     }
 
+    .icon-btn.danger:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fca5a5;
+    }
+
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 120;
+      padding: 16px;
+    }
+
+    .confirm-overlay.open { display: flex; }
+
+    .confirm-box {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 20px 18px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+    }
+
+    .confirm-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 999px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      display: grid;
+      place-items: center;
+    }
+
+    .confirm-box h3 { margin: 0 0 6px; font-size: 1.15rem; }
+    .confirm-box p { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+    .confirm-actions { display: flex; gap: 8px; justify-content: center; }
+    .confirm-actions button { flex: 1; padding: 9px 12px; }
+
+    .danger-btn {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .danger-btn:hover { background: #b91c1c; border-color: #b91c1c; }
+
     .trans-btn {
       height: 32px;
       padding: 0 9px;
@@ -279,9 +332,11 @@
 
       .autoscroll-bar {
         bottom: 12px;
-        left: 12px;
-        right: 12px;
-        justify-content: space-between;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: max-content;
+        justify-content: center;
         z-index: 80;
       }
 
@@ -625,15 +680,18 @@
     .autoscroll-bar {
       position: fixed;
       bottom: 18px;
-      right: 18px;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      width: max-content;
       background: rgba(15, 23, 42, 0.92);
       backdrop-filter: blur(8px);
       color: #fff;
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 5px 8px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 4px;
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.3);
       z-index: 40;
     }
@@ -642,14 +700,16 @@
       background: transparent;
       border: none;
       color: #fff;
-      padding: 4px 8px;
+      padding: 0;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.9rem;
-      min-width: 30px;
-      height: 30px;
+      font-size: 1.1rem;
+      line-height: 1;
+      width: 32px;
+      min-width: 0;
+      height: 32px;
     }
 
     .autoscroll-bar button:hover {
@@ -665,7 +725,7 @@
       font-size: 0.78rem;
       font-weight: 700;
       color: #cbd5e1;
-      min-width: 48px;
+      min-width: 36px;
       text-align: center;
       direction: ltr;
     }
@@ -846,10 +906,18 @@
       </div>
 
       <div class="group-pill">
-        <button id="resetSongBtn" class="icon-btn" type="button" data-tip="איפוס לשיר ריק" aria-label="איפוס לשיר ריק">
+        <button id="resetSongBtn" class="icon-btn" type="button" data-tip="איפוס טון" aria-label="איפוס טון">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
             <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+        <button id="deleteSongBtn" class="icon-btn danger" type="button" data-tip="מחק שיר" aria-label="מחק שיר">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
           </svg>
         </button>
         <button id="saveHtmlBtn" class="icon-btn" type="button" data-tip="שמור קובץ HTML לעריכה" aria-label="שמור קובץ HTML לעריכה">
@@ -974,6 +1042,24 @@
     </div>
     <div id="modalDiagram" class="popover-diagram"></div>
     <div class="hint" id="modalNotes" dir="ltr" style="text-align:left; margin-top:6px; font-size:0.72rem;"></div>
+  </div>
+
+  <div class="confirm-overlay" id="confirmOverlay" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-box">
+      <div class="confirm-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <h3 id="confirmTitle">למחוק את השיר?</h3>
+      <p>כל המילים, האקורדים והפלטה יימחקו והדף יחזור לברירת המחדל. אי אפשר לבטל את הפעולה.</p>
+      <div class="confirm-actions">
+        <button id="confirmCancelBtn" type="button">ביטול</button>
+        <button id="confirmOkBtn" class="danger-btn" type="button">כן, מחק</button>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -1802,12 +1888,53 @@
     document.getElementById("transposeDown").onclick = () => { state.transpose -= 1; renderAll(); };
     document.getElementById("transposeUp").onclick = () => { state.transpose += 1; renderAll(); };
     document.getElementById("resetSongBtn").onclick = () => {
-      localStorage.removeItem("chord_sheet_default_v1");
+      // Only return to the original key; the song itself is untouched
       state.transpose = 0;
-      editor.value = DEFAULT_SONG;
       renderAll();
-      showToast("השיר אופס לברירת מחדל ריקה");
+      showToast("הטון אופס לטון המקורי");
     };
+
+    const confirmOverlay = document.getElementById("confirmOverlay");
+
+    function closeConfirm() {
+      // Hide the confirmation dialog
+      confirmOverlay.classList.remove("open");
+    }
+
+    function resetPageToDefault() {
+      // Restore every field and state value to its initial default
+      state.transpose = 0;
+      state.selectedChord = "";
+      PALETTE.length = 0;
+      customChordInput.value = "";
+      document.getElementById("songTitle").value = "שיר חדש";
+      document.getElementById("songArtist").value = "";
+      editor.value = DEFAULT_SONG;
+
+      // Redraw everything and tell the user
+      renderPalette();
+      renderAll();
+      showToast("הדף אופס");
+    }
+
+    document.getElementById("deleteSongBtn").onclick = () => {
+      // Ask for confirmation before deleting anything
+      confirmOverlay.classList.add("open");
+    };
+    document.getElementById("confirmCancelBtn").onclick = closeConfirm;
+    document.getElementById("confirmOkBtn").onclick = () => {
+      // Delete only after the user confirms
+      closeConfirm();
+      resetPageToDefault();
+    };
+    confirmOverlay.addEventListener("click", e => {
+      // Clicking the dark backdrop cancels
+      if (e.target === confirmOverlay) closeConfirm();
+    });
+    document.addEventListener("keydown", e => {
+      // Escape cancels the dialog
+      if (e.key === "Escape") closeConfirm();
+    });
     document.getElementById("addCustomChord").onclick = () => {
       const val = customChordInput.value.trim();
       if (!val) return;
@@ -1872,7 +1999,6 @@
         }
         if (typeof saved.transpose === "number") state.transpose = saved.transpose;
         if (saved.mode === "guitar" || saved.mode === "piano") state.mode = saved.mode;
-        if (typeof saved.isEditMode === "boolean") state.isEditMode = saved.isEditMode;
       } catch (_) {}
     }
 
@@ -1886,8 +2012,7 @@
         palette: [...PALETTE],
         selectedChord: state.selectedChord,
         transpose: state.transpose,
-        mode: state.mode,
-        isEditMode: state.isEditMode
+        mode: state.mode
       };
       const safeJson = encodeStatePayload(payload);
       const docClone = document.documentElement.cloneNode(true);
@@ -1901,6 +2026,8 @@
       if (clonedEditor) clonedEditor.textContent = editor.value;
       if (clonedState) clonedState.textContent = safeJson;
       if (clonedPopover) clonedPopover.classList.remove("open", "below");
+      const clonedConfirm = docClone.querySelector("#confirmOverlay");
+      if (clonedConfirm) clonedConfirm.classList.remove("open");
 
       // Update the page title inside the clone before serializing it
       // Embed the icon as a data URI so a saved file shows it without favicon.svg next to it
@@ -1936,7 +2063,8 @@
     document.getElementById("songArtist").addEventListener("input", renderAll);
 
     restoreEmbeddedState();
-    setEditMode(state.isEditMode);
+    // Always start in view mode, whatever the saved state says
+    setEditMode(false);
     updateSpeedLabel();
     renderPalette();
     renderAll();
