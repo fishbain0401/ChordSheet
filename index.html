@@ -4,6 +4,23 @@
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ChordSheet</title>
+  <script>
+    // Show script errors on screen so a problem on another phone can be reported
+    window.addEventListener("error", function (e) {
+      var box = document.getElementById("errorBanner");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "errorBanner";
+        box.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#dc2626;color:#fff;font:13px/1.4 sans-serif;padding:8px 12px;direction:ltr;text-align:left;";
+        box.onclick = function () { box.remove(); };
+        (document.body || document.documentElement).appendChild(box);
+      }
+      box.textContent = "Error: " + e.message + " (line " + e.lineno + ") - tap to dismiss";
+      (window.__errors = window.__errors || []).push(e.message + " (line " + e.lineno + ")");
+      var dbg = document.getElementById("debugErrors");
+      if (dbg) dbg.textContent = "Errors: " + window.__errors.join(" | ");
+    });
+  </script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
   <link rel="apple-touch-icon" href="favicon.png">
@@ -38,6 +55,7 @@
 
     header {
       background: rgba(255, 255, 255, 0.94);
+      -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
       padding: 10px 16px;
@@ -108,6 +126,7 @@
     }
 
     button {
+      touch-action: manipulation;
       cursor: pointer;
       font-weight: 600;
       transition: all 0.15s ease;
@@ -189,7 +208,10 @@
 
     .confirm-overlay {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       display: none;
       align-items: center;
       justify-content: center;
@@ -312,6 +334,7 @@
       }
 
       .preview-card {
+        max-height: 62vh !important;
         max-height: 62dvh !important;
         overflow-y: auto !important;
         -webkit-overflow-scrolling: touch;
@@ -363,15 +386,19 @@
       padding: 0 !important;
       max-width: 100% !important;
       width: 100vw !important;
+      height: 100vh !important;
       height: 100dvh !important;
       display: block !important;
     }
 
-    body.song-fullscreen .preview-card,
-    #previewCard:fullscreen,
-    #previewCard:-webkit-full-screen {
+    body.song-fullscreen .preview-card {
       position: fixed !important;
-      inset: 0 !important;
+      top: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      max-height: 100vh !important;
+      height: 100vh !important;
       max-height: 100dvh !important;
       height: 100dvh !important;
       width: 100vw !important;
@@ -383,22 +410,19 @@
       background: var(--card) !important;
     }
 
-    body.song-fullscreen .preview-header,
-    #previewCard:fullscreen .preview-header,
-    #previewCard:-webkit-full-screen .preview-header {
+    body.song-fullscreen .preview-header {
       position: sticky !important;
       top: 0 !important;
       z-index: 65 !important;
       background: rgba(255, 255, 255, 0.96) !important;
+      -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
       padding-top: 14px !important;
       padding-bottom: 12px !important;
       margin-bottom: 14px !important;
     }
 
-    body.song-fullscreen .autoscroll-bar,
-    #previewCard:fullscreen .autoscroll-bar,
-    #previewCard:-webkit-full-screen .autoscroll-bar {
+    body.song-fullscreen .autoscroll-bar {
       z-index: 80 !important;
       display: flex !important;
     }
@@ -418,7 +442,7 @@
       margin-bottom: 10px;
     }
 
-    label.field {
+    .field {
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -685,6 +709,7 @@
       transform: translateX(-50%);
       width: max-content;
       background: rgba(15, 23, 42, 0.92);
+      -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
       color: #fff;
       border-radius: 999px;
@@ -868,6 +893,11 @@
   </style>
 </head>
 <body class="view-mode">
+  <noscript>
+    <div style="background:#fee2e2;color:#991b1b;padding:12px 16px;font:15px/1.5 sans-serif;direction:rtl;">
+      JavaScript כבוי או חסום בדף הזה. פתח את הקישור בדפדפן (Safari / Chrome) ולא בתצוגה מקדימה של קובץ או באפליקציה.
+    </div>
+  </noscript>
   <header>
     <div class="brand">
       <div class="brand-icon" aria-hidden="true">
@@ -949,14 +979,14 @@
           מבצע / הערה
           <input id="songArtist" type="text" value="">
         </label>
-        <label class="field">
+        <div class="field">
           אקורד להזרקה
           <div class="row-controls">
             <input id="customChord" type="text" value="" placeholder="Am" dir="ltr" style="width:76px;">
             <button id="addCustomChord" type="button" title="הוסף אקורד לפלטה">+</button>
             <button id="clearPaletteBtn" type="button" title="נקה פלטה">נקה</button>
           </div>
-        </label>
+        </div>
       </div>
 
       <div class="chord-bar" id="palette"></div>
@@ -1118,16 +1148,6 @@
       "Bm7": [-1, 2, 4, 2, 3, 2]
     };
 
-    const CHORD_INTERVALS = {
-      "":    [0, 4, 7],
-      "7":   [0, 4, 7, 10],
-      "m":   [0, 3, 7],
-      "m7":  [0, 3, 7, 10],
-      "maj7":[0, 4, 7, 11],
-      "sus4":[0, 5, 7],
-      "sus2":[0, 2, 7]
-    };
-
     const SCROLL_SPEEDS = [0.5, 1, 1.5, 2, 3, 4];
     const SCROLL_PX_PER_SEC = [18, 28, 44, 64, 92, 128];
 
@@ -1251,36 +1271,382 @@
       return root + (m[2] || "");
     }
 
-    function parseChord(name) {
+    const LETTER_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
+    const GUITAR_TUNING = [40, 45, 50, 55, 59, 64];
+    const EXTRA_DEGREE = { 9: 6, 13: 2, 14: 2, 15: 3, 16: 4, 17: 4, 18: 4, 20: 6, 21: 6, 22: 7 };
+    const ADD_SEMIS = { 2: 14, 4: 17, 6: 9, 9: 14, 11: 17, 13: 21 };
+    const FLAT_ALT = { 9: 13, 11: 16, 13: 20 };
+    const SHARP_ALT = { 9: 15, 11: 18, 13: 22 };
+    const NATURAL_EXT = new Set([14, 17, 21]);
+    const chordInfoCache = new Map();
+    const guitarShapeCache = new Map();
+
+    function escapeHtml(text) {
+      // Escape text before putting it inside HTML
+      // :param text: raw text
+      // :return: escaped text
+      return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function noteToPc(note) {
+      // Convert a note name such as "F#" or "Bb" to a pitch class
+      // :param note: note name
+      // :return: pitch class 0-11, or -1 if the name is not a note
+      let pc = -1;
+      const m = /^([A-G])([#b]?)$/.exec(note || "");
+      if (m) {
+        const shift = m[2] === "#" ? 1 : (m[2] === "b" ? -1 : 0);
+        pc = (LETTER_PC[m[1]] + shift + 12) % 12;
+      }
+      return pc;
+    }
+
+    function splitChordName(name) {
+      // Split a chord symbol into root, suffix and optional slash bass
+      // :param name: chord symbol such as "D7b5" or "C/G"
+      // :return: object with rootRaw, suffix, bassRaw or null
+      let parts = null;
       const m = name.trim().match(/^([A-G][#b]?)(.*)$/);
-      if (!m) return null;
-      const rootRaw = NOTE_ALIASES[m[1]] || m[1];
-      const rootIdx = NOTES_SHARP.indexOf(rootRaw);
-      if (rootIdx === -1) return null;
-      return { rootIdx, suffix: m[2] || "" };
+      if (m) {
+        let suffix = m[2];
+        let bassRaw = null;
+        const b = suffix.match(/\/([A-G][#b]?)$/);
+        if (b) {
+          bassRaw = b[1];
+          suffix = suffix.slice(0, b.index);
+        }
+        parts = { rootRaw: m[1], suffix, bassRaw };
+      }
+      return parts;
+    }
+
+    function analyzeSuffix(rawSuffix) {
+      // Turn a chord suffix (m7b5, 13#11, sus4, add9...) into a list of tones
+      // :param rawSuffix: the part of the chord symbol after the root
+      // :return: list of tones sorted by semitone, each {semi, deg, kind}
+      const s = rawSuffix
+        .replace(/[()\s,]/g, "")
+        .replace(/Δ/g, "maj").replace(/°/g, "dim").replace(/ø/g, "m7b5")
+        .replace(/♭/g, "b").replace(/♯/g, "#")
+        .replace("6/9", "69");
+
+      let third = 4, fifth = 7, seventh = null, sus = 0;
+      let majMark = false, isDim = false, omit3 = false, omit5 = false, power = false;
+      const extras = [];
+      let i = 0;
+
+      // Read the suffix token by token
+      while (i < s.length) {
+        const rest = s.slice(i);
+        let m = null;
+        let step = 1;
+        if ((m = /^(maj|Maj|MAJ|M)/.exec(rest))) {
+          majMark = true;
+          step = m[0].length;
+        } else if ((m = /^dim/.exec(rest))) {
+          third = 3; fifth = 6; isDim = true;
+          step = m[0].length;
+        } else if ((m = /^alt/.exec(rest))) {
+          seventh = 10; fifth = 6; extras.push(13, 15);
+          step = m[0].length;
+        } else if ((m = /^aug/.exec(rest))) {
+          fifth = 8;
+          step = m[0].length;
+        } else if ((m = /^sus(2|4)?/.exec(rest))) {
+          sus = m[1] ? Number(m[1]) : 4;
+          step = m[0].length;
+        } else if ((m = /^add(\d+)/.exec(rest))) {
+          if (ADD_SEMIS[m[1]]) extras.push(ADD_SEMIS[m[1]]);
+          step = m[0].length;
+        } else if ((m = /^(?:no|omit)(3|5)/.exec(rest))) {
+          if (m[1] === "3") omit3 = true; else omit5 = true;
+          step = m[0].length;
+        } else if (i > 0 && (m = /^(b|-)(5|9|11|13)/.exec(rest))) {
+          if (m[2] === "5") fifth = 6; else extras.push(FLAT_ALT[m[2]]);
+          step = m[0].length;
+        } else if ((m = /^(#|\+)(5|9|11|13)/.exec(rest))) {
+          if (m[2] === "5") fifth = 8; else extras.push(SHARP_ALT[m[2]]);
+          step = m[0].length;
+        } else if ((m = /^\+/.exec(rest))) {
+          fifth = 8;
+          step = 1;
+        } else if ((m = /^(min|mi|m)/.exec(rest)) || (i === 0 && (m = /^-/.exec(rest)))) {
+          third = 3;
+          step = m[0].length;
+        } else if ((m = /^(\d+)/.exec(rest))) {
+          const n = m[1];
+          const defaultSeventh = isDim ? 9 : (majMark ? 11 : 10);
+          if (n === "5") power = true;
+          else if (n === "6") extras.push(9);
+          else if (n === "69") extras.push(9, 14);
+          else if (n === "7") seventh = defaultSeventh;
+          else if (n === "9") { if (seventh === null) seventh = defaultSeventh; extras.push(14); }
+          else if (n === "11") { if (seventh === null) seventh = defaultSeventh; extras.push(14, 17); }
+          else if (n === "13") { if (seventh === null) seventh = defaultSeventh; extras.push(14, 21); }
+          else if (n === "2") sus = 2;
+          else if (n === "4") sus = 4;
+          step = m[0].length;
+        }
+        i += step;
+      }
+
+      // Assemble the tones from the flags we collected
+      const tones = [{ semi: 0, deg: 1, kind: "root" }];
+      if (!power) {
+        if (sus) tones.push({ semi: sus === 2 ? 2 : 5, deg: sus === 2 ? 2 : 4, kind: "core" });
+        else if (!omit3) tones.push({ semi: third, deg: 3, kind: "core" });
+      }
+      if (!omit5) tones.push({ semi: fifth, deg: 5, kind: (fifth === 7 && !power) ? "opt5" : "core" });
+      if (seventh !== null) tones.push({ semi: seventh, deg: 7, kind: "core" });
+      extras.forEach(x => tones.push({ semi: x, deg: EXTRA_DEGREE[x] || 2, kind: NATURAL_EXT.has(x) ? "natext" : "core" }));
+
+      // Sort and remove duplicate semitones
+      tones.sort((a, b) => a.semi - b.semi);
+      return tones.filter((t, idx) => idx === 0 || t.semi !== tones[idx - 1].semi);
+    }
+
+    function analyzeChord(name) {
+      // Analyze a chord symbol (cached)
+      // :param name: chord symbol
+      // :return: info object {rootPc, rootRaw, bassPc, bassRaw, tones} or null
+      const key = name.trim();
+      let info = null;
+      if (chordInfoCache.has(key)) {
+        info = chordInfoCache.get(key);
+      } else {
+        const parts = splitChordName(key);
+        if (parts) {
+          info = {
+            rootPc: noteToPc(parts.rootRaw),
+            rootRaw: parts.rootRaw,
+            bassPc: parts.bassRaw ? noteToPc(parts.bassRaw) : null,
+            bassRaw: parts.bassRaw,
+            tones: analyzeSuffix(parts.suffix)
+          };
+        }
+        chordInfoCache.set(key, info);
+      }
+      return info;
+    }
+
+    function spellTone(info, tone) {
+      // Spell a chord tone with the right letter (D7b5 -> D F# Ab C)
+      // :param info: chord info
+      // :param tone: tone object
+      // :return: note name
+      const li = LETTERS.indexOf(info.rootRaw[0]);
+      const letter = LETTERS[(li + tone.deg - 1) % 7];
+      const targetPc = (info.rootPc + tone.semi) % 12;
+      let diff = (targetPc - LETTER_PC[letter] + 12) % 12;
+      if (diff > 6) diff -= 12;
+      const acc = diff === 0 ? "" : (diff > 0 ? "#".repeat(diff) : "b".repeat(-diff));
+      return letter + acc;
+    }
+
+    function chordNoteNames(name) {
+      // List the note names of a chord, bass first when there is a slash bass
+      // :param name: chord symbol
+      // :return: array of note names
+      const info = analyzeChord(name);
+      let names = [];
+      if (info) {
+        names = info.tones.map(t => spellTone(info, t));
+        if (info.bassRaw) names.unshift(info.bassRaw);
+      }
+      return names;
     }
 
     function transposeChord(name, semitones) {
+      // Shift a chord symbol (root and slash bass) by some semitones
+      // :param name: chord symbol
+      // :param semitones: amount to shift
+      // :return: the shifted chord symbol
       const clean = name.trim();
-      if (semitones === 0) return clean;
-      const parsed = parseChord(clean);
-      if (!parsed) return clean;
-      const nextIdx = (parsed.rootIdx + semitones + 120) % 12;
-      const prefersFlat = /b/.test(clean.slice(0, 2)) || semitones < 0;
-      const rootOut = prefersFlat ? NOTES_FLAT[nextIdx] : NOTES_SHARP[nextIdx];
-      return rootOut + parsed.suffix;
+      const parts = splitChordName(clean);
+      let out = clean;
+      if (semitones !== 0 && parts && noteToPc(parts.rootRaw) !== -1) {
+        const preferFlat = /b/.test(parts.rootRaw) || semitones < 0;
+        const shift = raw => {
+          const next = (noteToPc(raw) + semitones + 120) % 12;
+          return preferFlat ? NOTES_FLAT[next] : NOTES_SHARP[next];
+        };
+        out = shift(parts.rootRaw) + parts.suffix + (parts.bassRaw ? "/" + shift(parts.bassRaw) : "");
+      }
+      return out;
     }
 
     function getChordMidiNotes(name) {
-      const parsed = parseChord(name);
-      if (!parsed) return [60, 64, 67];
-      const key = Object.prototype.hasOwnProperty.call(CHORD_INTERVALS, parsed.suffix)
-        ? parsed.suffix
-        : (parsed.suffix.startsWith("m") ? "m" : "");
-      let rootMidi = 48 + parsed.rootIdx;
-      if (rootMidi < 53) rootMidi += 12;
-      if (rootMidi > 64) rootMidi -= 12;
-      return CHORD_INTERVALS[key].map(i => rootMidi + i);
+      // Build an ascending list of MIDI notes for a chord (slash bass first)
+      // :param name: chord symbol
+      // :return: array of MIDI note numbers (empty if not a chord)
+      const info = analyzeChord(name);
+      let notes = [];
+      if (info) {
+        let rootMidi = 48 + info.rootPc;
+        if (rootMidi < 53) rootMidi += 12;
+        notes = info.tones.map(t => rootMidi + t.semi);
+        if (info.bassPc !== null) notes.unshift(36 + info.bassPc);
+      }
+      return notes;
+    }
+
+    function buildVoicingTiers(info) {
+      // Build lists of required pitch classes, from the fullest chord to a bare triad
+      // :param info: chord info
+      // :return: array of {required, minStrings}
+      const pc = t => (info.rootPc + t.semi) % 12;
+      const bassPc = info.bassPc !== null ? info.bassPc : info.rootPc;
+      const toSet = list => new Set(list.map(pc).concat([bassPc]));
+      const tones = info.tones;
+      const nonOpt = tones.filter(t => t.kind !== "opt5");
+      const nat = nonOpt.filter(t => t.kind === "natext");
+      const highestNat = nat.length ? nat[nat.length - 1] : null;
+      const core = nonOpt.filter(t => t.kind === "core");
+
+      // Fullest first: all tones except a plain fifth
+      const tiers = [{ required: toSet(nonOpt), minStrings: 4 }];
+      // Keep only the highest natural extension (for example the 13th)
+      tiers.push({ required: toSet(nonOpt.filter(t => t.kind !== "natext" || t === highestNat)), minStrings: 4 });
+      // Drop all natural extensions
+      tiers.push({ required: toSet(nonOpt.filter(t => t.kind !== "natext")), minStrings: 4 });
+      // Root, third (or sus) and one more colour tone
+      tiers.push({ required: toSet(tones.filter(t => t.kind === "root").concat(core.slice(0, 2))), minStrings: 4 });
+      // Last resort: root, third (or sus) and fifth
+      tiers.push({ required: toSet(tones.filter(t => t.deg <= 5 && t.kind !== "natext")), minStrings: 3 });
+      return tiers;
+    }
+
+    function scoreVoicing(frets, required, bassPc, minStrings, plainFifth) {
+      // Judge one fingering; lower is better, Infinity means unplayable
+      // :param frets: six fret numbers (-1 = muted)
+      // :param required: pitch classes that must be sounded
+      // :param bassPc: pitch class of the lowest note
+      // :param minStrings: minimum number of sounding strings
+      // :param plainFifth: pitch class of a plain fifth that earns a bonus, or -1
+      // :return: score
+      let score = Infinity;
+      const sounding = [];
+      frets.forEach((f, s) => { if (f >= 0) sounding.push(s); });
+      if (sounding.length >= minStrings) {
+        const low = sounding[0];
+        const high = sounding[sounding.length - 1];
+        const gaps = (high - low + 1) - sounding.length;
+        const lowPc = (GUITAR_TUNING[low] + frets[low]) % 12;
+        if (gaps <= 1 && lowPc === bassPc) {
+          const have = new Set(sounding.map(s => (GUITAR_TUNING[s] + frets[s]) % 12));
+          let covered = true;
+          required.forEach(p => { if (!have.has(p)) covered = false; });
+          if (covered) {
+            // Count fingers, treating equal lowest frets as one barre
+            const fretted = sounding.filter(s => frets[s] > 0);
+            let fingers = 0;
+            let barre = false;
+            let openUnderBarre = false;
+            let span = 0;
+            let base = 0;
+            if (fretted.length) {
+              const minF = Math.min(...fretted.map(s => frets[s]));
+              const maxF = Math.max(...fretted.map(s => frets[s]));
+              const atMin = fretted.filter(s => frets[s] === minF);
+              barre = atMin.length >= 2;
+              fingers = (barre ? 1 : atMin.length) + (fretted.length - atMin.length);
+              openUnderBarre = barre && sounding.some(s => frets[s] === 0 && s > atMin[0] && s < atMin[atMin.length - 1]);
+              span = maxF - minF;
+              base = minF;
+            }
+            if (fingers <= 4 && !openUnderBarre) {
+              const openCount = sounding.filter(s => frets[s] === 0).length;
+              score = base * 0.5 + fingers + (6 - sounding.length) * 1.2 + gaps * 5
+                + (barre ? 0.8 : 0) + span * 0.4 + (base >= 4 ? openCount * 1.5 : 0)
+                - (plainFifth >= 0 && have.has(plainFifth) ? 0.6 : 0);
+            }
+          }
+        }
+      }
+      return score;
+    }
+
+    function searchVoicing(required, allowed, bassPc, minStrings, plainFifth) {
+      // Try every fingering inside a 4-fret window and keep the best
+      // :param required: pitch classes that must be sounded
+      // :param allowed: pitch classes that may be sounded
+      // :param bassPc: pitch class of the lowest note
+      // :param minStrings: minimum number of sounding strings
+      // :param plainFifth: pitch class of a plain fifth that earns a bonus, or -1
+      // :return: six fret numbers or null
+      let best = null;
+      let bestScore = Infinity;
+      const frets = [-1, -1, -1, -1, -1, -1];
+
+      for (let w = 1; w <= 12; w++) {
+        // Options per string: muted, open, or a chord tone inside the window
+        const opts = GUITAR_TUNING.map(open => {
+          const list = [-1];
+          for (let f = 0; f <= w + 3; f++) {
+            if ((f === 0 || f >= w) && allowed.has((open + f) % 12)) list.push(f);
+          }
+          return list;
+        });
+        const walk = s => {
+          if (s === 6) {
+            const sc = scoreVoicing(frets, required, bassPc, minStrings, plainFifth);
+            if (sc < bestScore) { bestScore = sc; best = frets.slice(); }
+          } else {
+            opts[s].forEach(f => { frets[s] = f; walk(s + 1); });
+          }
+        };
+        walk(0);
+      }
+      return best;
+    }
+
+    function findGuitarVoicing(info) {
+      // Find a playable guitar fingering for any chord
+      // :param info: chord info
+      // :return: six fret numbers (-1 = muted) or null
+      const bassPc = info.bassPc !== null ? info.bassPc : info.rootPc;
+      const allowed = new Set(info.tones.map(t => (info.rootPc + t.semi) % 12).concat([bassPc]));
+      const tiers = buildVoicingTiers(info);
+      const plainFifth = info.tones.some(t => t.kind === "opt5") ? (info.rootPc + 7) % 12 : -1;
+      let shape = null;
+      for (let t = 0; t < tiers.length && !shape; t++) {
+        shape = searchVoicing(tiers[t].required, allowed, bassPc, tiers[t].minStrings, plainFifth);
+      }
+      return shape;
+    }
+
+    function getGuitarShape(name) {
+      // Get a fingering: the hand-made table first, then the generated one
+      // :param name: chord symbol
+      // :return: six fret numbers or null
+      const clean = name.trim();
+      let shape = GUITAR_SHAPES[clean] || GUITAR_SHAPES[normalizeChordName(clean)] || null;
+      if (!shape) {
+        if (guitarShapeCache.has(clean)) {
+          shape = guitarShapeCache.get(clean);
+        } else {
+          const info = analyzeChord(clean);
+          shape = info ? findGuitarVoicing(info) : null;
+          guitarShapeCache.set(clean, shape);
+        }
+      }
+      return shape;
+    }
+
+    function getPlayableMidis(name) {
+      // MIDI notes to play: the real guitar fingering in guitar mode
+      // :param name: chord symbol
+      // :return: array of MIDI note numbers
+      let midis = getChordMidiNotes(name);
+      if (state.mode === "guitar") {
+        const shape = getGuitarShape(name);
+        if (shape) {
+          midis = [];
+          shape.forEach((fret, s) => { if (fret >= 0) midis.push(GUITAR_TUNING[s] + fret); });
+        }
+      }
+      return midis;
     }
 
     let sharedReverbNode = null;
@@ -1337,31 +1703,83 @@
       return names[midi % 12] + octave;
     }
 
-    async function loadPianoSample(ctx, midi) {
-      const key = midi % 128;
-      if (pianoBufferCache.has(key)) return pianoBufferCache.get(key);
-      if (pianoLoadingCache.has(key)) return pianoLoadingCache.get(key);
+    let pianoWarned = false;
 
+    function decodeAudio(ctx, arr) {
+      // decodeAudioData that works with both the promise and the callback style (older iOS)
+      // :param ctx: audio context
+      // :param arr: encoded audio bytes
+      // :return: promise of an AudioBuffer
+      return new Promise((resolve, reject) => { ctx.decodeAudioData(arr, resolve, reject); });
+    }
+
+    async function fetchPianoSample(ctx, key) {
+      // Download and decode one piano note, trying each sample host in turn
+      // :param ctx: audio context
+      // :param key: MIDI note number
+      // :return: decoded AudioBuffer or null
       const noteName = midiToNoteName(key);
-      const promise = (async () => {
-        for (const base of PIANO_SAMPLE_URLS) {
+      let buf = null;
+      for (const base of PIANO_SAMPLE_URLS) {
+        if (!buf) {
           const url = base.includes("FluidR3_GM")
             ? `${base}${noteName}.mp3`
             : `${base}${noteName.replace("Db", "Cs").replace("Eb", "Ds").replace("Gb", "Fs").replace("Ab", "Gs").replace("Bb", "As")}.mp3`;
           try {
             const resp = await fetch(url);
-            if (!resp.ok) continue;
-            const arr = await resp.arrayBuffer();
-            const buf = await ctx.decodeAudioData(arr);
-            pianoBufferCache.set(key, buf);
-            return buf;
+            if (resp.ok) buf = await decodeAudio(ctx, await resp.arrayBuffer());
           } catch (_) {}
         }
-        return null;
-      })();
+      }
+      return buf;
+    }
 
-      pianoLoadingCache.set(key, promise);
-      return promise;
+    async function loadPianoSample(ctx, midi) {
+      // Get the recorded grand piano note for a MIDI number (cached)
+      // :param ctx: audio context
+      // :param midi: MIDI note number
+      // :return: AudioBuffer or null if it could not be loaded
+      const key = midi % 128;
+      let result = null;
+      if (pianoBufferCache.has(key)) {
+        result = pianoBufferCache.get(key);
+      } else {
+        let pending = pianoLoadingCache.get(key);
+        if (!pending) {
+          pending = fetchPianoSample(ctx, key).then(buf => {
+            pianoLoadingCache.delete(key);
+            if (buf) {
+              pianoBufferCache.set(key, buf);
+            } else if (!pianoWarned) {
+              pianoWarned = true;
+              showToast("לא ניתן לטעון צלילי פסנתר, משתמשים בצליל מחושב");
+            }
+            return buf;
+          });
+          pianoLoadingCache.set(key, pending);
+        }
+        result = await pending;
+      }
+      return result;
+    }
+
+    function getAudioCtx() {
+      // Create the shared audio context on first use
+      // :return: the audio context
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!state.audioCtx) state.audioCtx = new AudioCtx();
+      return state.audioCtx;
+    }
+
+    function preloadPianoSamples(chordNames) {
+      // Download the piano notes of the chords on the page so playing them is instant
+      // :param chordNames: chord symbols used in the song
+      if (window.AudioContext || window.webkitAudioContext) {
+        const wanted = new Set();
+        chordNames.forEach(n => getChordMidiNotes(n).forEach(m => wanted.add(m)));
+        const ctx = getAudioCtx();
+        [...wanted].slice(0, 60).forEach(m => { loadPianoSample(ctx, m); });
+      }
     }
 
     function playFallbackPianoNote(ctx, freq, startTime, duration = 3.2) {
@@ -1403,14 +1821,17 @@
         Math.abs(m - midi) < Math.abs(best - midi) ? m : best
       , 60);
 
-      let buf = pianoBufferCache.get(midi) || pianoBufferCache.get(nearestBase);
-      if (!buf) buf = await loadPianoSample(ctx, midi);
-      if (!buf) buf = await loadPianoSample(ctx, nearestBase);
+      // Prefer the exact recorded note; pitch-shift a neighbour only if it cannot load
+      let usedMidi = midi;
+      let buf = await loadPianoSample(ctx, midi);
+      if (!buf) {
+        usedMidi = nearestBase;
+        buf = await loadPianoSample(ctx, nearestBase);
+      }
 
       if (buf) {
         const src = ctx.createBufferSource();
         src.buffer = buf;
-        const usedMidi = pianoBufferCache.has(midi) ? midi : nearestBase;
         src.playbackRate.setValueAtTime(Math.pow(2, (midi - usedMidi) / 12), startTime);
 
         const gain = ctx.createGain();
@@ -1480,13 +1901,11 @@
     }
 
     function playChordSound(name) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!state.audioCtx) state.audioCtx = new AudioCtx();
-      const ctx = state.audioCtx;
+      const ctx = getAudioCtx();
       if (ctx.state === "suspended") ctx.resume();
       ensureAudioEngine(ctx);
 
-      const midis = getChordMidiNotes(name);
+      const midis = getPlayableMidis(name);
       const now = ctx.currentTime;
       const strumGap = state.mode === "guitar" ? 0.075 : 0.032;
 
@@ -1501,55 +1920,73 @@
     }
 
     function renderGuitarSvg(chordName) {
-      const norm = normalizeChordName(chordName);
-      const shape = GUITAR_SHAPES[chordName.trim()] || GUITAR_SHAPES[norm];
-      if (!shape) return `<div class="hint">אצבוע לא זמין ל-${chordName}</div>`;
+      const shape = getGuitarShape(chordName);
+      let out = `<div class="hint">אצבוע לא זמין ל-${escapeHtml(chordName)}</div>`;
+      if (shape) {
+        const positiveFrets = shape.filter(f => f > 0);
+        const minFret = positiveFrets.length ? Math.min(...positiveFrets) : 1;
+        const maxFret = positiveFrets.length ? Math.max(...positiveFrets) : 4;
+        const baseFret = maxFret > 5 ? minFret : 1;
 
-      const positiveFrets = shape.filter(f => f > 0);
-      const minFret = positiveFrets.length ? Math.min(...positiveFrets) : 1;
-      const maxFret = positiveFrets.length ? Math.max(...positiveFrets) : 4;
-      const baseFret = maxFret > 5 ? minFret : 1;
-
-      let svg = `<svg viewBox="0 0 150 124" width="142" height="118" aria-hidden="true">`;
-      if (baseFret > 1) {
-        svg += `<text x="8" y="42" font-size="10" font-weight="700" fill="#475569">${baseFret}fr</text>`;
-      }
-      for (let s = 0; s < 6; s++) {
-        const x = 28 + s * 20;
-        svg += `<line x1="${x}" y1="26" x2="${x}" y2="106" stroke="#475569" stroke-width="1.2"/>`;
-        if (shape[s] === -1) svg += `<text x="${x}" y="17" font-size="11" font-weight="700" text-anchor="middle" fill="#dc2626">×</text>`;
-        if (shape[s] === 0)  svg += `<circle cx="${x}" cy="14" r="3.6" fill="none" stroke="#16a34a" stroke-width="1.6"/>`;
-      }
-      for (let f = 0; f <= 5; f++) {
-        const y = 26 + f * 16;
-        const isNut = (f === 0 && baseFret === 1);
-        svg += `<line x1="28" y1="${y}" x2="128" y2="${y}" stroke="#1e293b" stroke-width="${isNut ? 3.5 : 1.1}"/>`;
-      }
-      shape.forEach((fret, s) => {
-        if (fret > 0) {
-          const relFret = fret - baseFret + 1;
-          if (relFret >= 1 && relFret <= 5) {
-            svg += `<circle cx="${28 + s * 20}" cy="${26 + (relFret - 0.5) * 16}" r="5.6" fill="#2563eb"/>`;
-          }
+        let svg = `<svg viewBox="0 0 150 124" width="142" height="118" style="direction:ltr" aria-hidden="true">`;
+        if (baseFret > 1) {
+          svg += `<text x="8" y="42" font-size="10" font-weight="700" fill="#475569">${baseFret}fr</text>`;
         }
-      });
-      return svg + `</svg>`;
+        for (let s = 0; s < 6; s++) {
+          const x = 28 + s * 20;
+          svg += `<line x1="${x}" y1="26" x2="${x}" y2="106" stroke="#475569" stroke-width="1.2"/>`;
+          if (shape[s] === -1) svg += `<text x="${x}" y="17" font-size="11" font-weight="700" text-anchor="middle" fill="#dc2626">×</text>`;
+          if (shape[s] === 0)  svg += `<circle cx="${x}" cy="14" r="3.6" fill="none" stroke="#16a34a" stroke-width="1.6"/>`;
+        }
+        for (let f = 0; f <= 5; f++) {
+          const y = 26 + f * 16;
+          const isNut = (f === 0 && baseFret === 1);
+          svg += `<line x1="28" y1="${y}" x2="128" y2="${y}" stroke="#1e293b" stroke-width="${isNut ? 3.5 : 1.1}"/>`;
+        }
+        shape.forEach((fret, s) => {
+          if (fret > 0) {
+            const relFret = fret - baseFret + 1;
+            if (relFret >= 1 && relFret <= 5) {
+              svg += `<circle cx="${28 + s * 20}" cy="${26 + (relFret - 0.5) * 16}" r="5.6" fill="#2563eb"/>`;
+            }
+          }
+        });
+        out = svg + `</svg>`;
+      }
+      return out;
     }
 
     function renderPianoSvg(chordName) {
-      const midis = new Set(getChordMidiNotes(chordName).map(m => m % 12));
-      const whiteNotes = [0, 2, 4, 5, 7, 9, 11];
-      const blackMap = { 0: 1, 1: 3, 3: 6, 4: 8, 5: 10 };
-      let svg = `<svg viewBox="0 0 168 78" width="146" height="68" aria-hidden="true">`;
-      whiteNotes.forEach((n, i) => {
-        const active = midis.has(n);
-        svg += `<rect x="${i * 22 + 4}" y="4" width="21" height="68" rx="3" fill="${active ? "#93c5fd" : "#ffffff"}" stroke="#1e293b"/>`;
-      });
-      Object.entries(blackMap).forEach(([idx, note]) => {
-        const active = midis.has(note);
-        svg += `<rect x="${Number(idx) * 22 + 19}" y="4" width="13" height="42" rx="2" fill="${active ? "#1d4ed8" : "#0f172a"}"/>`;
-      });
-      return svg + `</svg>`;
+      const info = analyzeChord(chordName);
+      let out = `<div class="hint">אצבוע לא זמין ל-${escapeHtml(chordName)}</div>`;
+      if (info) {
+        // Place every chord tone on a two-octave keyboard, folding high tones down
+        const active = new Set();
+        info.tones.forEach(t => {
+          let p = info.rootPc + t.semi;
+          while (p >= 24) p -= 12;
+          active.add(p);
+        });
+        if (info.bassPc !== null) active.add(info.bassPc);
+
+        const keyW = 22;
+        const whiteNotes = [0, 2, 4, 5, 7, 9, 11];
+        const blackMap = { 0: 1, 1: 3, 3: 6, 4: 8, 5: 10 };
+        const totalW = 14 * keyW + 8;
+        let svg = `<svg viewBox="0 0 ${totalW} 78" style="width:100%;max-width:210px;height:auto;" aria-hidden="true">`;
+        for (let i = 0; i < 14; i++) {
+          const pc = whiteNotes[i % 7] + 12 * Math.floor(i / 7);
+          svg += `<rect x="${i * keyW + 4}" y="4" width="${keyW - 1}" height="68" rx="3" fill="${active.has(pc) ? "#93c5fd" : "#ffffff"}" stroke="#1e293b"/>`;
+        }
+        for (let o = 0; o < 2; o++) {
+          Object.entries(blackMap).forEach(([idx, note]) => {
+            const pc = note + 12 * o;
+            svg += `<rect x="${(o * 7 + Number(idx)) * keyW + 19}" y="4" width="13" height="42" rx="2" fill="${active.has(pc) ? "#3b82f6" : "#0f172a"}"/>`;
+          });
+        }
+        out = svg + `</svg>`;
+      }
+      return out;
     }
 
     function renderDiagram(chordName) {
@@ -1624,8 +2061,7 @@
       state.modalTarget = { rawLineIdx, tokIdx };
       document.getElementById("modalChordName").textContent = chordName;
       document.getElementById("modalDiagram").innerHTML = renderDiagram(chordName);
-      const notes = getChordMidiNotes(chordName).map(m => NOTES_SHARP[m % 12]);
-      document.getElementById("modalNotes").textContent = `Notes: ${notes.join(" - ")}`;
+      document.getElementById("modalNotes").textContent = `Notes: ${chordNoteNames(chordName).join(" - ")}`;
       document.getElementById("modalPlayBtn").onclick = () => playChordSound(chordName);
       const modalDeleteBtn = document.getElementById("modalDeleteBtn");
       modalDeleteBtn.style.display = state.isEditMode ? "" : "none";
@@ -1696,6 +2132,7 @@
         chip.appendChild(removeBtn);
         paletteEl.appendChild(chip);
       });
+      scheduleDraftSave();
     }
 
     function formatTranspose(semi) {
@@ -1829,7 +2266,7 @@
       [...usedChords].forEach(ch => {
         const card = document.createElement("div");
         card.className = "diag-card";
-        card.innerHTML = `<div class="diag-title">${ch}</div>${renderDiagram(ch)}`;
+        card.innerHTML = `<div class="diag-title">${escapeHtml(ch)}</div>${renderDiagram(ch)}`;
         const playBtn = document.createElement("button");
         playBtn.type = "button";
         playBtn.className = "icon-btn hear-btn";
@@ -1841,6 +2278,12 @@
         card.appendChild(playBtn);
         diagramsEl.appendChild(card);
       });
+
+      // Keep a draft so closing the tab never loses work
+      scheduleDraftSave();
+
+      // In piano mode, fetch the piano notes ahead of time
+      if (state.mode === "piano") preloadPianoSamples([...usedChords]);
     }
 
     editor.addEventListener("scroll", () => {
@@ -1914,6 +2357,9 @@
       // Redraw everything and tell the user
       renderPalette();
       renderAll();
+
+      // Store the empty page as the new draft straight away
+      saveDraft();
       showToast("הדף אופס");
     }
 
@@ -1980,40 +2426,101 @@
       return JSON.stringify({ b64: btoa(bin) });
     }
 
-    function restoreEmbeddedState() {
-      const el = document.getElementById("embeddedSongState");
-      if (!el || !el.textContent) return;
-      try {
-        const saved = decodeStatePayload(el.textContent);
-        if (!saved || typeof saved !== "object") return;
-        if (typeof saved.title === "string") document.getElementById("songTitle").value = saved.title;
-        if (typeof saved.artist === "string") document.getElementById("songArtist").value = saved.artist;
-        if (typeof saved.editor === "string") editor.value = saved.editor;
-        if (Array.isArray(saved.palette)) {
-          PALETTE.length = 0;
-          PALETTE.push(...saved.palette);
-        }
-        if (typeof saved.selectedChord === "string") {
-          state.selectedChord = saved.selectedChord;
-          customChordInput.value = saved.selectedChord;
-        }
-        if (typeof saved.transpose === "number") state.transpose = saved.transpose;
-        if (saved.mode === "guitar" || saved.mode === "piano") state.mode = saved.mode;
-      } catch (_) {}
-    }
+    const DRAFT_KEY = "chordsheet_draft_v1|" + location.pathname.replace(/index\.html$/, "");
+    let draftTimer = null;
 
-    function saveEditableHtmlFile() {
-      const titleVal = document.getElementById("songTitle").value;
-      const artistVal = document.getElementById("songArtist").value;
-      const payload = {
-        title: titleVal,
-        artist: artistVal,
+    function collectSongState() {
+      // Gather everything needed to rebuild the current song later
+      // :return: plain object with the song and the editor state
+      return {
+        savedAt: Date.now(),
+        title: document.getElementById("songTitle").value,
+        artist: document.getElementById("songArtist").value,
         editor: editor.value,
         palette: [...PALETTE],
         selectedChord: state.selectedChord,
         transpose: state.transpose,
         mode: state.mode
       };
+    }
+
+    function applySongState(saved) {
+      // Load a saved song state into the page
+      // :param saved: object made by collectSongState
+      if (typeof saved.title === "string") document.getElementById("songTitle").value = saved.title;
+      if (typeof saved.artist === "string") document.getElementById("songArtist").value = saved.artist;
+      if (typeof saved.editor === "string") editor.value = saved.editor;
+      if (Array.isArray(saved.palette)) {
+        PALETTE.length = 0;
+        PALETTE.push(...saved.palette);
+      }
+      if (typeof saved.selectedChord === "string") {
+        state.selectedChord = saved.selectedChord;
+        customChordInput.value = saved.selectedChord;
+      }
+      if (typeof saved.transpose === "number") state.transpose = saved.transpose;
+      if (saved.mode === "guitar" || saved.mode === "piano") state.mode = saved.mode;
+    }
+
+    function readEmbeddedState() {
+      // Read the state stored inside a saved HTML file
+      // :return: saved object or null
+      const el = document.getElementById("embeddedSongState");
+      let saved = null;
+      if (el && el.textContent) saved = decodeStatePayload(el.textContent);
+      return saved && typeof saved === "object" ? saved : null;
+    }
+
+    function readDraft() {
+      // Read the automatic draft kept in this browser
+      // :return: saved object or null
+      let draft = null;
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (raw) draft = JSON.parse(raw);
+      } catch (_) {}
+      return draft && typeof draft === "object" ? draft : null;
+    }
+
+    function saveDraft() {
+      // Write the current song to this browser right now
+      clearTimeout(draftTimer);
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(collectSongState()));
+      } catch (_) {}
+    }
+
+    function scheduleDraftSave() {
+      // Save the draft shortly after the last change
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(saveDraft, 250);
+    }
+
+    function restoreInitialState() {
+      // Continue from the newest of: the saved file contents and the browser draft
+      const embedded = readEmbeddedState();
+      const draft = readDraft();
+      const embeddedTime = embedded && embedded.savedAt ? embedded.savedAt : 0;
+      const draftTime = draft && draft.savedAt ? draft.savedAt : 0;
+      const chosen = draft && draftTime >= embeddedTime ? draft : embedded;
+      if (chosen) {
+        applySongState(chosen);
+        if (chosen === draft && typeof draft.editor === "string" && draft.editor.trim()) {
+          showToast("ממשיכים מהמקום שבו עצרת");
+        }
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      // Phones may kill the page in the background, so save when it is hidden
+      if (document.visibilityState === "hidden") saveDraft();
+    });
+    window.addEventListener("pagehide", saveDraft);
+
+    function saveEditableHtmlFile() {
+      const titleVal = document.getElementById("songTitle").value;
+      const artistVal = document.getElementById("songArtist").value;
+      const payload = collectSongState();
       const safeJson = encodeStatePayload(payload);
       const docClone = document.documentElement.cloneNode(true);
       const clonedTitle = docClone.querySelector("#songTitle");
@@ -2062,12 +2569,55 @@
     document.getElementById("songTitle").addEventListener("input", renderAll);
     document.getElementById("songArtist").addEventListener("input", renderAll);
 
-    restoreEmbeddedState();
+    function showDebugPanel() {
+      // Diagnostics for ?debug: proves JavaScript runs and taps work on this device
+      const panel = document.createElement("div");
+      panel.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:9998;background:#0f172a;color:#e2e8f0;font:12px/1.5 monospace;padding:8px 10px;direction:ltr;text-align:left;max-height:50vh;overflow:auto;";
+
+      // Check what this browser allows
+      let ls = "ok";
+      try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); } catch (e) { ls = "blocked"; }
+      const info = document.createElement("div");
+      info.style.whiteSpace = "pre-wrap";
+      info.textContent = [
+        "JS: running",
+        "UA: " + navigator.userAgent,
+        "touch: " + ("ontouchstart" in window),
+        "localStorage: " + ls,
+        "AudioContext: " + Boolean(window.AudioContext || window.webkitAudioContext),
+        "viewport: " + window.innerWidth + "x" + window.innerHeight
+      ].join("\n");
+
+      // A button that counts taps
+      let taps = 0;
+      const btn = document.createElement("button");
+      btn.textContent = "Tap test (0)";
+      btn.style.cssText = "margin:6px 6px 0 0;padding:8px 12px;font:14px sans-serif;";
+      btn.onclick = () => { taps++; btn.textContent = "Tap test (" + taps + ")"; };
+
+      // A button that closes the panel
+      const closeBtn = document.createElement("button");
+      closeBtn.textContent = "Close";
+      closeBtn.style.cssText = "margin-top:6px;padding:8px 12px;font:14px sans-serif;";
+      closeBtn.onclick = () => panel.remove();
+
+      // Errors that happened so far
+      const err = document.createElement("div");
+      err.id = "debugErrors";
+      err.style.color = "#fca5a5";
+      err.textContent = "Errors: " + ((window.__errors || []).join(" | ") || "none");
+
+      panel.append(info, btn, closeBtn, err);
+      document.body.appendChild(panel);
+    }
+
+    restoreInitialState();
     // Always start in view mode, whatever the saved state says
     setEditMode(false);
     updateSpeedLabel();
     renderPalette();
     renderAll();
+    if (/[?&]debug(=|&|$)/.test(location.search)) showDebugPanel();
   </script>
 </body>
 </html>
