@@ -6,6 +6,7 @@
   <title>שיר חדש — Chord Sheet Maker (RTL Mobile)</title>
   <style>
     :root {
+      --font: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
       --bg: #f1f5f9;
       --card: #ffffff;
       --ink: #0f172a;
@@ -21,11 +22,11 @@
       --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: var(--font); }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      font-family: var(--font);
       background: var(--bg);
       color: var(--ink);
       direction: rtl;
@@ -51,7 +52,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-weight: 800;
+      font-weight: 700;
       font-size: 1rem;
       color: var(--ink);
     }
@@ -198,7 +199,7 @@
       min-width: 36px;
       text-align: center;
       font-size: 0.8rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--accent);
       direction: ltr;
     }
@@ -465,7 +466,7 @@
     .section-title {
       margin: 0 0 10px;
       font-size: 0.95rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--accent);
       border-right: 4px solid var(--accent);
       padding-right: 8px;
@@ -610,7 +611,7 @@
     }
 
     .diag-title {
-      font-weight: 800;
+      font-weight: 700;
       font-size: 1.05rem;
       color: var(--chord);
       direction: ltr;
@@ -848,7 +849,7 @@
             <path d="M3 3v5h5"></path>
           </svg>
         </button>
-        <button id="saveBtn" class="icon-btn" type="button" data-tip="שמור בדפדפן" aria-label="שמור בדפדפן">
+        <button id="saveHtmlBtn" class="icon-btn" type="button" data-tip="שמור קובץ HTML לעריכה" aria-label="שמור קובץ HTML לעריכה">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
             <polyline points="17 21 17 13 7 13 7 21"></polyline>
@@ -974,6 +975,7 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="embeddedSongState" type="application/json">{}</script>
   <script>
     const DEFAULT_SONG = "";
     const NOTES_SHARP = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
@@ -1823,22 +1825,107 @@
       if (popoverEl.contains(e.target) || e.target.closest(".chord-btn")) return;
       closePopover();
     });
-    document.getElementById("saveBtn").onclick = () => {
-      localStorage.setItem("chord_sheet_default_v1", JSON.stringify({
-        title: document.getElementById("songTitle").value,
-        artist: document.getElementById("songArtist").value,
+    function decodeStatePayload(raw) {
+      const trimmed = (raw || "").trim();
+      if (!trimmed || trimmed === "{}") return null;
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (parsed && typeof parsed.b64 === "string") {
+          const bin = atob(parsed.b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return JSON.parse(new TextDecoder().decode(bytes));
+        }
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function encodeStatePayload(payload) {
+      const jsonStr = JSON.stringify(payload);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return JSON.stringify({ b64: btoa(bin) });
+    }
+
+    function restoreEmbeddedState() {
+      const el = document.getElementById("embeddedSongState");
+      if (!el || !el.textContent) return;
+      try {
+        const saved = decodeStatePayload(el.textContent);
+        if (!saved || typeof saved !== "object") return;
+        if (typeof saved.title === "string") document.getElementById("songTitle").value = saved.title;
+        if (typeof saved.artist === "string") document.getElementById("songArtist").value = saved.artist;
+        if (typeof saved.editor === "string") editor.value = saved.editor;
+        if (Array.isArray(saved.palette)) {
+          PALETTE.length = 0;
+          PALETTE.push(...saved.palette);
+        }
+        if (typeof saved.selectedChord === "string") {
+          state.selectedChord = saved.selectedChord;
+          customChordInput.value = saved.selectedChord;
+        }
+        if (typeof saved.transpose === "number") state.transpose = saved.transpose;
+        if (saved.mode === "guitar" || saved.mode === "piano") state.mode = saved.mode;
+        if (typeof saved.isEditMode === "boolean") state.isEditMode = saved.isEditMode;
+      } catch (_) {}
+    }
+
+    function saveEditableHtmlFile() {
+      const titleVal = document.getElementById("songTitle").value;
+      const artistVal = document.getElementById("songArtist").value;
+      const payload = {
+        title: titleVal,
+        artist: artistVal,
         editor: editor.value,
-        palette: PALETTE,
+        palette: [...PALETTE],
+        selectedChord: state.selectedChord,
         transpose: state.transpose,
-        mode: state.mode
-      }));
-      showToast("השיר נשמר בדפדפן!");
-    };
+        mode: state.mode,
+        isEditMode: state.isEditMode
+      };
+      const safeJson = encodeStatePayload(payload);
+      const docClone = document.documentElement.cloneNode(true);
+      const clonedTitle = docClone.querySelector("#songTitle");
+      const clonedArtist = docClone.querySelector("#songArtist");
+      const clonedEditor = docClone.querySelector("#editor");
+      const clonedState = docClone.querySelector("#embeddedSongState");
+      const clonedPopover = docClone.querySelector("#popover");
+      if (clonedTitle) clonedTitle.setAttribute("value", titleVal);
+      if (clonedArtist) clonedArtist.setAttribute("value", artistVal);
+      if (clonedEditor) clonedEditor.textContent = editor.value;
+      if (clonedState) clonedState.textContent = safeJson;
+      if (clonedPopover) clonedPopover.classList.remove("open", "below");
+
+      // Update the page title inside the clone before serializing it
+      const clonedTitleTag = docClone.querySelector("title");
+      if (clonedTitleTag) clonedTitleTag.textContent = (titleVal || "שיר חדש") + " — Chord Sheet Maker";
+
+      // Serialize the clone and wrap it in a downloadable blob
+      const htmlOut = "<!DOCTYPE html>\n" + docClone.outerHTML;
+      const blob = new Blob([htmlOut], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const safeName = (titleVal || "song").trim().replace(/[\/:*?"<>|]+/g, "_") || "song";
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = safeName + ".html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("נשמר קובץ HTML לעריכה!");
+    }
+
+    document.getElementById("saveHtmlBtn").onclick = saveEditableHtmlFile;
 
     editor.addEventListener("input", renderAll);
     document.getElementById("songTitle").addEventListener("input", renderAll);
     document.getElementById("songArtist").addEventListener("input", renderAll);
 
+    restoreEmbeddedState();
+    setEditMode(state.isEditMode);
     updateSpeedLabel();
     renderPalette();
     renderAll();
