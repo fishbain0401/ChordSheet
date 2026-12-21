@@ -950,6 +950,12 @@
             <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
           </svg>
         </button>
+        <button id="shareLinkBtn" class="icon-btn" type="button" data-tip="העתק קישור לשיתוף" aria-label="העתק קישור לשיתוף">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        </button>
         <button id="saveHtmlBtn" class="icon-btn" type="button" data-tip="שמור קובץ HTML לעריכה" aria-label="שמור קובץ HTML לעריכה">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
@@ -1186,6 +1192,7 @@
       document.getElementById("fabIconEdit").style.display = on ? "none" : "block";
       document.getElementById("fabIconDone").style.display = on ? "block" : "none";
       if (on) {
+        leaveSharedView();
         stopAutoScroll();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -2359,6 +2366,8 @@
       renderAll();
 
       // Store the empty page as the new draft straight away
+      sharedViewActive = false;
+      clearShareHash();
       saveDraft();
       showToast("הדף אופס");
     }
@@ -2428,6 +2437,102 @@
 
     const DRAFT_KEY = "chordsheet_draft_v1|" + location.pathname.replace(/index\.html$/, "");
     let draftTimer = null;
+    let sharedViewActive = false;
+    const SHARE_FALLBACK_URL = "https://fishbain0401.github.io/ChordSheet/";
+
+    function toBase64Url(text) {
+      // Encode text (any language) as URL-safe base64
+      // :param text: text to encode
+      // :return: URL-safe base64 string
+      const bytes = new TextEncoder().encode(text);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function fromBase64Url(b64) {
+      // Decode URL-safe base64 back to text
+      // :param b64: URL-safe base64 string
+      // :return: decoded text
+      const std = b64.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - b64.length % 4) % 4);
+      const bin = atob(std);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function buildShareUrl() {
+      // Make a link that opens the current song on the website
+      // :return: full URL with the song stored after the #
+      const full = collectSongState();
+      const payload = {
+        title: full.title,
+        artist: full.artist,
+        editor: full.editor,
+        transpose: full.transpose,
+        mode: full.mode
+      };
+      const onWeb = /^https?:$/.test(location.protocol);
+      const base = onWeb ? location.origin + location.pathname.replace(/index\.html$/, "") : SHARE_FALLBACK_URL;
+      return base + "#song=" + toBase64Url(JSON.stringify(payload));
+    }
+
+    function readSharedState() {
+      // Read a song from the #song=... part of the address
+      // :return: song object or null
+      let shared = null;
+      const m = /^#song=([A-Za-z0-9_-]+)$/.exec(location.hash);
+      if (m) {
+        try {
+          const parsed = JSON.parse(fromBase64Url(m[1]));
+          if (parsed && typeof parsed === "object") shared = parsed;
+        } catch (_) {}
+      }
+      return shared;
+    }
+
+    function clearShareHash() {
+      // Remove #song=... from the address bar so a reload uses the saved draft
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
+    }
+
+    function leaveSharedView() {
+      // The visitor starts editing a shared song: back up their old draft, then keep this song as the draft
+      if (sharedViewActive) {
+        sharedViewActive = false;
+        try {
+          const old = localStorage.getItem(DRAFT_KEY);
+          if (old) localStorage.setItem(DRAFT_KEY + "|backup", old);
+        } catch (_) {}
+        clearShareHash();
+        saveDraft();
+      }
+    }
+
+    async function copyText(text) {
+      // Copy text to the clipboard, with a fallback for older browsers
+      // :param text: text to copy
+      // :return: true if the copy worked
+      let ok = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        }
+      } catch (_) {}
+      if (!ok) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        try { ok = document.execCommand("copy"); } catch (_) {}
+        ta.remove();
+      }
+      return ok;
+    }
 
     function collectSongState() {
       // Gather everything needed to rebuild the current song later
@@ -2485,9 +2590,11 @@
     function saveDraft() {
       // Write the current song to this browser right now
       clearTimeout(draftTimer);
-      try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(collectSongState()));
-      } catch (_) {}
+      if (!sharedViewActive) {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(collectSongState()));
+        } catch (_) {}
+      }
     }
 
     function scheduleDraftSave() {
@@ -2497,6 +2604,18 @@
     }
 
     function restoreInitialState() {
+      // A shared link wins; otherwise continue from the saved state
+      const shared = readSharedState();
+      if (shared) {
+        applySongState(shared);
+        sharedViewActive = true;
+        showToast("נטען שיר משותף");
+      } else {
+        restoreSavedState();
+      }
+    }
+
+    function restoreSavedState() {
       // Continue from the newest of: the saved file contents and the browser draft
       const embedded = readEmbeddedState();
       const draft = readDraft();
@@ -2564,6 +2683,17 @@
     }
 
     document.getElementById("saveHtmlBtn").onclick = saveEditableHtmlFile;
+
+    document.getElementById("shareLinkBtn").onclick = async () => {
+      // Copy a link that opens this song on the website (works on iPhone)
+      const url = buildShareUrl();
+      const copied = await copyText(url);
+      if (copied) {
+        showToast(url.length > 6000 ? "הקישור הועתק, אבל הוא ארוך מאוד" : "קישור השיתוף הועתק");
+      } else {
+        window.prompt("העתק את הקישור:", url);
+      }
+    };
 
     editor.addEventListener("input", renderAll);
     document.getElementById("songTitle").addEventListener("input", renderAll);
