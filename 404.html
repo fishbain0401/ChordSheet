@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChordSheet</title>
+  <script>
+    // GitHub Pages shows this page for unknown addresses.
+    // It turns /ChordSheet/<name> into /ChordSheet/?s=<name> and keeps a #edit=... part, so the app can load the song
+    (function () {
+      var base = "/ChordSheet/";
+      var path = location.pathname;
+      var name = "";
+      if (path.indexOf(base) === 0) name = path.slice(base.length).replace(/\/+$/, "");
+      var looksLikeSong = name && name.indexOf("/") === -1 && !/\.[A-Za-z0-9]{2,5}$/.test(name);
+      location.replace(looksLikeSong ? base + "?s=" + name + location.hash : base);
+    })();
+  </script>
+</head>
+<body>
+  <noscript><p>ChordSheet: <a href="/ChordSheet/">לחץ כאן לפתיחת האתר</a></p></noscript>
+</body>
+</html>
