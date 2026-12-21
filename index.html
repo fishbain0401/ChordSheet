@@ -256,6 +256,29 @@
 
     .danger-btn:hover { background: #b91c1c; border-color: #b91c1c; }
 
+    .confirm-actions.stack { flex-direction: column; }
+
+    .link-banner { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; border-radius: 10px; padding: 8px 10px; font-size: 0.84rem; line-height: 1.45; }
+    .link-banner button { background: #fff; border-color: #f59e0b; color: #92400e; padding: 4px 10px; font-size: 0.8rem; }
+    .confirm-box { max-height: 92vh; overflow-y: auto; }
+    .confirm-box .hint { margin: 4px 0 10px; }
+    .primary-btn { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .primary-btn:hover { background: #1d4ed8; border-color: #1d4ed8; }
+    .primary-btn:disabled { opacity: 0.5; cursor: default; }
+    [hidden] { display: none !important; }
+
+    .link-btn {
+      display: block;
+      text-align: center;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
     .trans-btn {
       height: 32px;
       padding: 0 9px;
@@ -899,6 +922,10 @@
     </div>
   </noscript>
   <header>
+    <div class="link-banner" id="linkBanner" role="alert" hidden>
+      <span>⚠️ שים לב: יש לך הרשאת עריכה לקישור <b dir="ltr" id="linkBannerName"></b>. כשתעדכן את הקישור, השיר ישתנה לכל מי שפותח אותו.</span>
+      <button id="linkBannerDetach" type="button">עבוד על עותק</button>
+    </div>
     <div class="brand">
       <div class="brand-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -954,6 +981,13 @@
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
             <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        </button>
+        <button id="publishBtn" class="icon-btn" type="button" data-tip="קישור קצר לשיר" aria-label="קישור קצר לשיר">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 16 12 12 8 16"></polyline>
+            <line x1="12" y1="12" x2="12" y2="21"></line>
+            <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path>
           </svg>
         </button>
         <button id="saveHtmlBtn" class="icon-btn" type="button" data-tip="שמור קובץ HTML לעריכה" aria-label="שמור קובץ HTML לעריכה">
@@ -1094,6 +1128,41 @@
       <div class="confirm-actions">
         <button id="confirmCancelBtn" type="button">ביטול</button>
         <button id="confirmOkBtn" class="danger-btn" type="button">כן, מחק</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confirm-overlay" id="publishOverlay" role="dialog" aria-modal="true" aria-labelledby="publishTitle">
+    <div class="confirm-box">
+      <h3 id="publishTitle">קישור קצר לשיר</h3>
+
+      <div id="publishUpdateBox" hidden>
+        <p style="margin-bottom:8px;">השיר מקושר ל־<b dir="ltr" id="publishUpdateName"></b> ויש לך הרשאת עריכה אליו.</p>
+        <button id="publishUpdateBtn" class="danger-btn" type="button" style="width:100%;">עדכן את הקישור הקיים</button>
+        <div class="hint">העדכון מחליף את השיר אצל כל מי שפותח את הקישור.</div>
+      </div>
+
+      <div id="publishLinksBox" hidden>
+        <div class="hint" id="publishUrl" dir="ltr" style="word-break:break-all;"></div>
+        <div class="confirm-actions stack">
+          <button id="publishCopyLinkBtn" class="primary-btn" type="button">העתק קישור לצפייה</button>
+          <div class="hint">בטוח לשתף עם כולם. מי שיערוך אותו יערוך עותק משלו.</div>
+          <button id="publishCopyEditBtn" type="button">העתק קישור עריכה</button>
+          <div class="hint">רק למי שסומכים עליו. מי שיש לו אותו יכול לשנות את השיר לכולם.</div>
+          <button id="publishShareBtn" type="button" hidden>שתף...</button>
+        </div>
+      </div>
+
+      <div id="publishNewBox">
+        <p id="publishNewTitle" style="margin-bottom:8px;">בחר שם לשיר ופרסם אותו כקישור קצר.</p>
+        <input id="publishName" type="text" dir="auto" style="width:100%;margin-bottom:6px;">
+        <div class="hint" id="publishPreview" dir="ltr" style="word-break:break-all;"></div>
+        <button id="publishGoBtn" class="primary-btn" type="button" style="width:100%;">פרסם כקישור חדש</button>
+      </div>
+
+      <div class="hint" id="publishMsg" style="min-height:1.3em;"></div>
+      <div class="confirm-actions stack">
+        <button id="publishCloseBtn" type="button">סגור</button>
       </div>
     </div>
   </div>
@@ -1628,7 +1697,9 @@
       // :param name: chord symbol
       // :return: six fret numbers or null
       const clean = name.trim();
-      let shape = GUITAR_SHAPES[clean] || GUITAR_SHAPES[normalizeChordName(clean)] || null;
+      const direct = GUITAR_SHAPES[clean];
+      const viaRoot = GUITAR_SHAPES[normalizeChordName(clean)];
+      let shape = Array.isArray(direct) ? direct : (Array.isArray(viaRoot) ? viaRoot : null);
       if (!shape) {
         if (guitarShapeCache.has(clean)) {
           shape = guitarShapeCache.get(clean);
@@ -1907,24 +1978,89 @@
       src.stop(startTime + duration + 0.05);
     }
 
-    function playChordSound(name) {
+    let silentAudioEl = null;
+    let silentAudioTimer = null;
+
+    function makeSilentWavUrl() {
+      // Build one second of silence as a WAV file in memory
+      // :return: object URL of the WAV
+      const rate = 8000;
+      const n = 8000;
+      const buf = new Uint8Array(44 + n);
+      const dv = new DataView(buf.buffer);
+      const tag = (o, text) => { for (let i = 0; i < text.length; i++) buf[o + i] = text.charCodeAt(i); };
+      tag(0, "RIFF"); dv.setUint32(4, 36 + n, true); tag(8, "WAVE");
+      tag(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, rate, true); dv.setUint32(28, rate, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
+      tag(36, "data"); dv.setUint32(40, n, true);
+      buf.fill(128, 44);
+      return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+    }
+
+    function unlockAudio() {
+      // Prepare audio for a tap: iPhone mutes Web Audio on the silent switch and stops contexts
+      // :return: the audio context
       const ctx = getAudioCtx();
-      if (ctx.state === "suspended") ctx.resume();
+
+      // Ask Safari to treat the page as media playback (ignores the silent switch, iOS 16.4+)
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) {}
+
+      // Older iPhones: a silent playing <audio> element switches the audio session to playback
+      try {
+        if (!silentAudioEl) {
+          silentAudioEl = new Audio(makeSilentWavUrl());
+          silentAudioEl.loop = true;
+          silentAudioEl.setAttribute("playsinline", "");
+        }
+        const p = silentAudioEl.play();
+        if (p && p.catch) p.catch(() => {});
+        clearTimeout(silentAudioTimer);
+        silentAudioTimer = setTimeout(() => { try { silentAudioEl.pause(); } catch (_) {} }, 6000);
+      } catch (_) {}
+
+      // The context can be "suspended" or "interrupted" (iOS): resume it inside the tap
+      if (ctx.state !== "running") {
+        try { ctx.resume(); } catch (_) {}
+      }
+      return ctx;
+    }
+
+    function playChordSound(name) {
+      // Play a chord (the real fingering in guitar mode)
+      // :param name: chord symbol
+      const ctx = unlockAudio();
       ensureAudioEngine(ctx);
 
       const midis = getPlayableMidis(name);
-      const now = ctx.currentTime;
       const strumGap = state.mode === "guitar" ? 0.075 : 0.032;
+      const start = () => {
+        // Schedule the notes only once the context is really running
+        const now = ctx.currentTime;
+        midis.forEach((midi, idx) => {
+          const freq = 440 * Math.pow(2, (midi - 69) / 12);
+          if (state.mode === "guitar") {
+            playGuitarPluck(ctx, freq, now + idx * strumGap, 3.8);
+          } else {
+            playRealPianoNote(ctx, midi, now + idx * strumGap, 3.6);
+          }
+        });
+      };
 
-      midis.forEach((midi, idx) => {
-        const freq = 440 * Math.pow(2, (midi - 69) / 12);
-        if (state.mode === "guitar") {
-          playGuitarPluck(ctx, freq, now + idx * strumGap, 3.8);
-        } else {
-          playRealPianoNote(ctx, midi, now + idx * strumGap, 3.6);
-        }
-      });
+      if (ctx.state === "running") {
+        start();
+      } else {
+        Promise.resolve(ctx.resume()).then(start, start);
+      }
     }
+
+    ["touchend", "click"].forEach(evt => {
+      const unlockOnce = () => {
+        // The first tap anywhere prepares the audio context
+        try { getAudioCtx().resume(); } catch (_) {}
+        document.removeEventListener(evt, unlockOnce, true);
+      };
+      document.addEventListener(evt, unlockOnce, true);
+    });
 
     function renderGuitarSvg(chordName) {
       const shape = getGuitarShape(chordName);
@@ -2367,8 +2503,11 @@
 
       // Store the empty page as the new draft straight away
       sharedViewActive = false;
+      linkedSlug = "";
+      viewingSlug = "";
       clearShareHash();
       saveDraft();
+      updateLinkBanner();
       showToast("הדף אופס");
     }
 
@@ -2438,7 +2577,15 @@
     const DRAFT_KEY = "chordsheet_draft_v1|" + location.pathname.replace(/index\.html$/, "");
     let draftTimer = null;
     let sharedViewActive = false;
+    let publishedSlugToLoad = "";
+    let linkedSlug = "";       // published song this page is tied to (may be updated by the editor)
+    let viewingSlug = "";      // published song shown in the current shared view
+    let pendingEditKey = "";   // edit key found in the opened link
+    const OWNED_KEY = "chordsheet_owned_v1";
     const SHARE_FALLBACK_URL = "https://fishbain0401.github.io/ChordSheet/";
+    // Paste your Firebase Realtime Database address here (see the setup steps), for example:
+    // "https://my-project-default-rtdb.europe-west1.firebasedatabase.app"
+    const SONG_DB_URL = "https://chordsheet-edf78-default-rtdb.europe-west1.firebasedatabase.app";
 
     function toBase64Url(text) {
       // Encode text (any language) as URL-safe base64
@@ -2493,19 +2640,22 @@
 
     function clearShareHash() {
       // Remove #song=... from the address bar so a reload uses the saved draft
-      try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
+      try { history.replaceState(null, "", location.pathname); } catch (_) {}
     }
 
     function leaveSharedView() {
       // The visitor starts editing a shared song: back up their old draft, then keep this song as the draft
       if (sharedViewActive) {
         sharedViewActive = false;
+        linkedSlug = (viewingSlug && getOwnedKey(viewingSlug)) ? viewingSlug : "";
+        viewingSlug = "";
         try {
           const old = localStorage.getItem(DRAFT_KEY);
           if (old) localStorage.setItem(DRAFT_KEY + "|backup", old);
         } catch (_) {}
         clearShareHash();
         saveDraft();
+        updateLinkBanner();
       }
     }
 
@@ -2545,7 +2695,8 @@
         palette: [...PALETTE],
         selectedChord: state.selectedChord,
         transpose: state.transpose,
-        mode: state.mode
+        mode: state.mode,
+        linked: linkedSlug
       };
     }
 
@@ -2565,6 +2716,7 @@
       }
       if (typeof saved.transpose === "number") state.transpose = saved.transpose;
       if (saved.mode === "guitar" || saved.mode === "piano") state.mode = saved.mode;
+      if (typeof saved.linked === "string") linkedSlug = saved.linked;
     }
 
     function readEmbeddedState() {
@@ -2603,10 +2755,225 @@
       draftTimer = setTimeout(saveDraft, 250);
     }
 
+    function slugify(text) {
+      // Make a safe link name from any text (letters of any language, digits, _ and -)
+      // :param text: any text
+      // :return: link-safe name
+      const cleaned = String(text).trim().replace(/\s+/g, "_").replace(/[^\p{L}\p{N}_-]/gu, "");
+      return cleaned || "song";
+    }
+
+    function shareBase() {
+      // Address of the website folder, used to build links
+      // :return: base URL ending with /
+      const onWeb = /^https?:$/.test(location.protocol);
+      return onWeb ? location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "") : SHARE_FALLBACK_URL;
+    }
+
+    function getPublishedSlug() {
+      // Read the song name from ?s=name (the 404 page turns /ChordSheet/name into this)
+      // :return: song name or empty text
+      const m = /[?&]s=([^&#]+)/.exec(location.search);
+      let slug = "";
+      if (m) {
+        try { slug = slugify(decodeURIComponent(m[1])); } catch (_) {}
+      }
+      return slug;
+    }
+
+    function readOwned() {
+      // Read the published songs this browser may update
+      // :return: object {slug: key}
+      let map = {};
+      try {
+        const parsed = JSON.parse(localStorage.getItem(OWNED_KEY) || "{}");
+        if (parsed && typeof parsed === "object") map = parsed;
+      } catch (_) {}
+      return map;
+    }
+
+    function getOwnedKey(slug) {
+      // Find the edit key this browser holds for a published song
+      // :param slug: song name
+      // :return: key or empty text
+      const map = readOwned();
+      return (slug && Object.prototype.hasOwnProperty.call(map, slug) && typeof map[slug] === "string") ? map[slug] : "";
+    }
+
+    function rememberOwned(slug, key) {
+      // Keep an edit key in this browser
+      // :param slug: song name
+      // :param key: secret edit key
+      const map = readOwned();
+      map[slug] = key;
+      try { localStorage.setItem(OWNED_KEY, JSON.stringify(map)); } catch (_) {}
+    }
+
+    function makeEditKey() {
+      // Make a random secret key
+      // :return: URL-safe text of 24 characters
+      const bytes = new Uint8Array(18);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function readEditKeyFromHash() {
+      // Read the edit key from #edit=KEY at the end of the address
+      // :return: key or empty text
+      const m = /^#edit=([A-Za-z0-9_-]{16,64})$/.exec(location.hash);
+      return m ? m[1] : "";
+    }
+
+    function dbBase() {
+      // Database address without a trailing slash
+      // :return: base URL
+      return SONG_DB_URL.replace(/\/+$/, "");
+    }
+
+    function songNodeUrl(slug) {
+      // Address of a whole song record (public song plus secret key)
+      // :param slug: song name
+      // :return: URL
+      return dbBase() + "/songs/" + encodeURIComponent(slug) + ".json";
+    }
+
+    function songDataUrl(slug) {
+      // Address of the public part of a song record
+      // :param slug: song name
+      // :return: URL
+      return dbBase() + "/songs/" + encodeURIComponent(slug) + "/song.json";
+    }
+
+    async function fetchPublishedSong(slug) {
+      // Read a published song from the database
+      // :param slug: song name
+      // :return: song object or null
+      let song = null;
+      if (SONG_DB_URL) {
+        try {
+          const resp = await fetch(songDataUrl(slug), { cache: "no-store" });
+          if (resp.ok) song = await resp.json();
+        } catch (_) {}
+      }
+      return song && typeof song === "object" ? song : null;
+    }
+
+    async function loadPublishedSong(slug) {
+      // Show a song opened through a short link
+      // :param slug: song name
+      const song = await fetchPublishedSong(slug);
+      if (!song) {
+        showToast(SONG_DB_URL ? "השיר לא נמצא" : "קישורים קצרים לא מוגדרים באתר");
+      } else if (sharedViewActive) {
+        applySongState(song);
+        // An edit link: remember its key so this browser may update the song
+        if (pendingEditKey) {
+          rememberOwned(slug, pendingEditKey);
+          pendingEditKey = "";
+          clearShareHash();
+        }
+        renderPalette();
+        renderAll();
+        updateLinkBanner();
+        showToast("נטען השיר: " + (song.title || slug));
+      }
+    }
+
+    async function putSong(slug, song, key) {
+      // Write a whole song record (the database rules decide if it is allowed)
+      // :param slug: song name
+      // :param song: public song object
+      // :param key: secret edit key
+      // :return: HTTP status, or 0 when the network failed
+      let status = 0;
+      try {
+        const resp = await fetch(songNodeUrl(slug), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ song: song, key: key })
+        });
+        status = resp.status;
+      } catch (_) {}
+      return status;
+    }
+
+    async function songExists(slug) {
+      // Check if a name is already used
+      // :param slug: song name
+      // :return: "yes", "no" or "error"
+      let answer = "error";
+      try {
+        const resp = await fetch(songDataUrl(slug), { cache: "no-store" });
+        if (resp.ok) answer = (await resp.json()) === null ? "no" : "yes";
+      } catch (_) {}
+      return answer;
+    }
+
+    async function createSong(base, song, key) {
+      // Publish under a free name: name, name2, name3...
+      // :param base: wanted name
+      // :param song: public song object
+      // :param key: new secret edit key
+      // :return: {ok, reason, slug} where reason is taken, rules or error
+      let result = { ok: false, reason: "taken", slug: "" };
+      for (let n = 0; n < 30; n++) {
+        const cand = n === 0 ? base : base + (n + 1);
+        const status = await putSong(cand, song, key);
+        if (status >= 200 && status < 300) {
+          result = { ok: true, reason: "", slug: cand };
+          break;
+        }
+        if (status === 401 || status === 403) {
+          // Refused: either the name is taken (try the next one) or the rules block everything
+          const exists = await songExists(cand);
+          if (exists === "yes") continue;
+          result = { ok: false, reason: exists === "no" ? "rules" : "error", slug: "" };
+          break;
+        }
+        result = { ok: false, reason: "error", slug: "" };
+        break;
+      }
+      return result;
+    }
+
+    async function updateSong(slug, song, key) {
+      // Replace an existing published song, using its edit key
+      // :param slug: song name
+      // :param song: public song object
+      // :param key: secret edit key
+      // :return: {ok, reason} where reason is denied or error
+      const status = await putSong(slug, song, key);
+      let result = { ok: false, reason: "error" };
+      if (status >= 200 && status < 300) result = { ok: true, reason: "" };
+      else if (status === 401 || status === 403) result = { ok: false, reason: "denied" };
+      return result;
+    }
+
+    function updateLinkBanner() {
+      // Show the warning bar when this page may change a published song
+      const slug = sharedViewActive ? viewingSlug : linkedSlug;
+      const show = Boolean(slug && getOwnedKey(slug));
+      document.getElementById("linkBanner").hidden = !show;
+      if (show) document.getElementById("linkBannerName").textContent = slug;
+    }
+
     function restoreInitialState() {
-      // A shared link wins; otherwise continue from the saved state
+      // A short link or shared link wins; otherwise continue from the saved state
+      const slug = getPublishedSlug();
       const shared = readSharedState();
-      if (shared) {
+      if (slug) {
+        sharedViewActive = true;
+        viewingSlug = slug;
+        pendingEditKey = readEditKeyFromHash();
+        publishedSlugToLoad = slug;
+        showToast("טוען שיר...");
+      } else if (shared) {
         applySongState(shared);
         sharedViewActive = true;
         showToast("נטען שיר משותף");
@@ -2737,7 +3104,28 @@
       err.style.color = "#fca5a5";
       err.textContent = "Errors: " + ((window.__errors || []).join(" | ") || "none");
 
-      panel.append(info, btn, closeBtn, err);
+      // A beep button to test sound on this phone
+      const audioInfo = document.createElement("div");
+      audioInfo.textContent = "audio: not tested";
+      const beep = document.createElement("button");
+      beep.textContent = "Beep test";
+      beep.style.cssText = "margin:6px 6px 0 0;padding:8px 12px;font:14px sans-serif;";
+      beep.onclick = () => {
+        const ctx = unlockAudio();
+        const go = () => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          g.gain.value = 0.2;
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start();
+          o.stop(ctx.currentTime + 0.4);
+          audioInfo.textContent = "audio: " + ctx.state + " | audioSession: " + Boolean(navigator.audioSession) + " | rate " + ctx.sampleRate;
+        };
+        Promise.resolve(ctx.resume()).then(go, go);
+      };
+
+      panel.append(info, btn, beep, closeBtn, audioInfo, err);
       document.body.appendChild(panel);
     }
 
@@ -2748,6 +3136,186 @@
     renderPalette();
     renderAll();
     if (/[?&]debug(=|&|$)/.test(location.search)) showDebugPanel();
+    updateLinkBanner();
+    if (publishedSlugToLoad) loadPublishedSong(publishedSlugToLoad);
+
+    // ---- Publish dialog: short links, updates and edit links ----
+    const publishOverlay = document.getElementById("publishOverlay");
+    const publishMsg = document.getElementById("publishMsg");
+    let publishLinks = null;   // {view, edit} links of the song shown in the dialog
+    let updateArmed = false;   // the update button needs a second tap
+
+    function setPublishMessage(text, color) {
+      // Show a short message at the bottom of the dialog
+      // :param text: message
+      // :param color: CSS colour
+      publishMsg.textContent = text;
+      publishMsg.style.color = color;
+    }
+
+    function ownedSlugHere() {
+      // The published song this page may update
+      // :return: song name or empty text
+      const slug = sharedViewActive ? viewingSlug : linkedSlug;
+      return getOwnedKey(slug) ? slug : "";
+    }
+
+    function showPublishLinks(slug) {
+      // Fill the "links" part of the dialog for a song this browser owns
+      // :param slug: song name
+      const key = getOwnedKey(slug);
+      publishLinks = { view: shareBase() + slug, edit: shareBase() + slug + "#edit=" + key };
+      document.getElementById("publishUrl").textContent = publishLinks.view;
+      document.getElementById("publishLinksBox").hidden = false;
+      document.getElementById("publishShareBtn").hidden = !navigator.share;
+    }
+
+    function updatePublishPreview() {
+      // Show the link the typed name would give
+      document.getElementById("publishPreview").textContent = shareBase() + slugify(document.getElementById("publishName").value);
+    }
+
+    function disarmUpdate() {
+      // Put the update button back to its first state
+      updateArmed = false;
+      document.getElementById("publishUpdateBtn").textContent = "עדכן את הקישור הקיים";
+    }
+
+    function resetPublishDialog() {
+      // Starting state: update box only if this page is tied to an owned song
+      const owned = ownedSlugHere();
+      disarmUpdate();
+      publishLinks = null;
+      document.getElementById("publishLinksBox").hidden = true;
+      document.getElementById("publishUpdateBox").hidden = !owned;
+      document.getElementById("publishNewBox").hidden = false;
+      document.getElementById("publishNewTitle").textContent = owned ? "או פרסם אותו כקישור חדש:" : "בחר שם לשיר ופרסם אותו כקישור קצר.";
+      if (owned) {
+        document.getElementById("publishUpdateName").textContent = owned;
+        showPublishLinks(owned);
+      }
+      updatePublishPreview();
+      const go = document.getElementById("publishGoBtn");
+      go.disabled = !SONG_DB_URL;
+      document.getElementById("publishUpdateBtn").disabled = !SONG_DB_URL;
+      setPublishMessage(SONG_DB_URL ? "" : "קישורים קצרים עדיין לא הוגדרו באתר הזה.", "var(--danger)");
+    }
+
+    function closePublish() {
+      // Hide the publish dialog
+      publishOverlay.classList.remove("open");
+      disarmUpdate();
+    }
+
+    function buildPublishPayload() {
+      // The public part of the song, as stored in the database
+      // :return: song object
+      const full = collectSongState();
+      return { title: full.title, artist: full.artist, editor: full.editor, transpose: full.transpose, mode: full.mode, palette: full.palette };
+    }
+
+    document.getElementById("publishBtn").onclick = () => {
+      // Open the dialog with a name taken from the song title
+      document.getElementById("publishName").value = slugify(document.getElementById("songTitle").value);
+      resetPublishDialog();
+      publishOverlay.classList.add("open");
+    };
+    document.getElementById("publishName").addEventListener("input", updatePublishPreview);
+
+    document.getElementById("publishGoBtn").onclick = async () => {
+      // Publish as a new link; a taken name gets a number
+      const go = document.getElementById("publishGoBtn");
+      go.disabled = true;
+      setPublishMessage("מפרסם...", "var(--muted)");
+
+      const base = slugify(document.getElementById("publishName").value);
+      const key = makeEditKey();
+      const res = await createSong(base, buildPublishPayload(), key);
+
+      if (res.ok) {
+        // This browser now owns the song: remember the key and tie the page to it
+        rememberOwned(res.slug, key);
+        if (sharedViewActive) leaveSharedView();
+        linkedSlug = res.slug;
+        saveDraft();
+        updateLinkBanner();
+
+        document.getElementById("publishUpdateBox").hidden = true;
+        document.getElementById("publishNewBox").hidden = true;
+        showPublishLinks(res.slug);
+        const copied = await copyText(publishLinks.view);
+        const renamed = res.slug !== base ? "השם \u00ab" + base + "\u00bb היה תפוס, לכן הקישור הוא \u00ab" + res.slug + "\u00bb. " : "";
+        setPublishMessage(renamed + (copied ? "הקישור לצפייה הועתק ✓" : "הקישור מוכן ✓"), "#15803d");
+      } else {
+        const texts = {
+          taken: "כל השמות הקרובים תפוסים, נסה שם אחר.",
+          rules: "מסד הנתונים לא מאפשר שמירה. בדוק את ה-Rules ב-Firebase.",
+          error: "לא הצלחתי להתחבר. בדוק חיבור לאינטרנט ונסה שוב."
+        };
+        setPublishMessage(texts[res.reason] || texts.error, "var(--danger)");
+        go.disabled = false;
+      }
+    };
+
+    document.getElementById("publishUpdateBtn").onclick = async () => {
+      // Replace the published song; the first tap only arms the button
+      const btn = document.getElementById("publishUpdateBtn");
+      const slug = ownedSlugHere();
+      if (!slug) {
+        setPublishMessage("אין לך הרשאת עריכה לשיר הזה.", "var(--danger)");
+      } else if (!updateArmed) {
+        updateArmed = true;
+        btn.textContent = "לחץ שוב לאישור: השיר ישתנה לכולם";
+        setTimeout(disarmUpdate, 6000);
+      } else {
+        disarmUpdate();
+        btn.disabled = true;
+        setPublishMessage("מעדכן...", "var(--muted)");
+        const res = await updateSong(slug, buildPublishPayload(), getOwnedKey(slug));
+        if (res.ok) {
+          if (sharedViewActive) leaveSharedView();
+          setPublishMessage("הקישור עודכן ✓", "#15803d");
+        } else if (res.reason === "denied") {
+          setPublishMessage("אין הרשאה לעדכן: קישור העריכה לא תקף. אפשר לפרסם כקישור חדש.", "var(--danger)");
+        } else {
+          setPublishMessage("לא הצלחתי להתחבר. בדוק חיבור לאינטרנט ונסה שוב.", "var(--danger)");
+        }
+        btn.disabled = false;
+      }
+    };
+
+    document.getElementById("publishCopyLinkBtn").onclick = async () => {
+      // Copy the view link
+      const ok = publishLinks ? await copyText(publishLinks.view) : false;
+      showToast(ok ? "קישור הצפייה הועתק" : "ההעתקה נכשלה");
+    };
+    document.getElementById("publishCopyEditBtn").onclick = async () => {
+      // Copy the edit link (it contains the secret key)
+      const ok = publishLinks ? await copyText(publishLinks.edit) : false;
+      showToast(ok ? "קישור העריכה הועתק. שלח אותו רק למי שסומכים עליו" : "ההעתקה נכשלה");
+    };
+    document.getElementById("publishShareBtn").onclick = () => {
+      // Open the phone's share sheet with the view link
+      if (navigator.share && publishLinks) navigator.share({ title: document.getElementById("songTitle").value, url: publishLinks.view }).catch(() => {});
+    };
+    document.getElementById("publishCloseBtn").onclick = closePublish;
+    publishOverlay.addEventListener("click", e => {
+      // Clicking the dark backdrop closes the dialog
+      if (e.target === publishOverlay) closePublish();
+    });
+    document.addEventListener("keydown", e => {
+      // Escape closes the dialog
+      if (e.key === "Escape") closePublish();
+    });
+
+    document.getElementById("linkBannerDetach").onclick = () => {
+      // Work on a private copy: the published song stays as it is
+      if (sharedViewActive) leaveSharedView();
+      linkedSlug = "";
+      saveDraft();
+      updateLinkBanner();
+      showToast("עובדים על עותק. הקישור המקורי לא ישתנה");
+    };
   </script>
 </body>
 </html>
