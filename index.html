@@ -262,6 +262,10 @@
     .link-banner button { background: #fff; border-color: #f59e0b; color: #92400e; padding: 4px 10px; font-size: 0.8rem; }
     .confirm-box { max-height: 92vh; overflow-y: auto; }
     .confirm-box .hint { margin: 4px 0 10px; }
+    .seg { display: flex; gap: 4px; background: #f1f5f9; border-radius: 10px; padding: 3px; margin: 0 0 12px; }
+    .seg-btn { flex: 1; border: none; background: transparent; padding: 7px 6px; border-radius: 8px; font-weight: 700; color: var(--muted); }
+    .seg-btn.active { background: #fff; color: var(--accent); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.15); }
+    .seg-btn:disabled { opacity: 0.4; cursor: default; }
     .primary-btn { background: var(--accent); border-color: var(--accent); color: #fff; }
     .primary-btn:hover { background: #1d4ed8; border-color: #1d4ed8; }
     .primary-btn:disabled { opacity: 0.5; cursor: default; }
@@ -977,17 +981,10 @@
             <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
           </svg>
         </button>
-        <button id="shareLinkBtn" class="icon-btn" type="button" data-tip="העתק קישור לשיתוף" aria-label="העתק קישור לשיתוף">
+        <button id="publishBtn" class="icon-btn" type="button" data-tip="קישור קצר לשיר" aria-label="קישור קצר לשיר">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
             <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-          </svg>
-        </button>
-        <button id="publishBtn" class="icon-btn" type="button" data-tip="קישור קצר לשיר" aria-label="קישור קצר לשיר">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="16 16 12 12 8 16"></polyline>
-            <line x1="12" y1="12" x2="12" y2="21"></line>
-            <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path>
           </svg>
         </button>
         <button id="saveHtmlBtn" class="icon-btn" type="button" data-tip="שמור קובץ HTML לעריכה" aria-label="שמור קובץ HTML לעריכה">
@@ -1136,28 +1133,31 @@
     <div class="confirm-box">
       <h3 id="publishTitle">קישור קצר לשיר</h3>
 
-      <div id="publishUpdateBox" hidden>
-        <p style="margin-bottom:8px;">השיר מקושר ל־<b dir="ltr" id="publishUpdateName"></b> ויש לך הרשאת עריכה אליו.</p>
-        <button id="publishUpdateBtn" class="danger-btn" type="button" style="width:100%;">עדכן את הקישור הקיים</button>
-        <div class="hint">העדכון מחליף את השיר אצל כל מי שפותח את הקישור.</div>
-      </div>
-
-      <div id="publishLinksBox" hidden>
-        <div class="hint" id="publishUrl" dir="ltr" style="word-break:break-all;"></div>
-        <div class="confirm-actions stack">
-          <button id="publishCopyLinkBtn" class="primary-btn" type="button">העתק קישור לצפייה</button>
-          <div class="hint">בטוח לשתף עם כולם. מי שיערוך אותו יערוך עותק משלו.</div>
-          <button id="publishCopyEditBtn" type="button">העתק קישור עריכה</button>
-          <div class="hint">רק למי שסומכים עליו. מי שיש לו אותו יכול לשנות את השיר לכולם.</div>
-          <button id="publishShareBtn" type="button" hidden>שתף...</button>
-        </div>
-      </div>
-
-      <div id="publishNewBox">
-        <p id="publishNewTitle" style="margin-bottom:8px;">בחר שם לשיר ופרסם אותו כקישור קצר.</p>
+      <div id="panelNew">
+        <p style="margin-bottom:8px;">בחר שם לשיר ופרסם אותו כקישור קצר.</p>
         <input id="publishName" type="text" dir="auto" style="width:100%;margin-bottom:6px;">
         <div class="hint" id="publishPreview" dir="ltr" style="word-break:break-all;"></div>
-        <button id="publishGoBtn" class="primary-btn" type="button" style="width:100%;">פרסם כקישור חדש</button>
+        <button id="publishGoBtn" class="primary-btn" type="button" style="width:100%;">פרסם</button>
+        <button id="newBackBtn" type="button" style="width:100%;margin-top:8px;" hidden>חזרה לקישור הקיים</button>
+      </div>
+
+      <div id="panelExisting" hidden>
+        <p style="margin-bottom:8px;">הקישור של השיר: <b dir="ltr" id="existingName"></b></p>
+        <div class="seg">
+          <button id="kindView" class="seg-btn active" type="button">קישור רגיל</button>
+          <button id="kindEdit" class="seg-btn" type="button">קישור עורך</button>
+        </div>
+        <div class="hint" id="kindHint"></div>
+        <div class="hint" id="existingUrl" dir="ltr" style="word-break:break-all;"></div>
+        <div class="confirm-actions stack">
+          <button id="existingCopyBtn" class="primary-btn" type="button">העתק קישור</button>
+          <button id="existingShareBtn" type="button" hidden>שתף...</button>
+        </div>
+        <div id="updateBox" hidden style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px;">
+          <button id="publishUpdateBtn" class="danger-btn" type="button" style="width:100%;">עדכן את הקישור עם השינויים שלי</button>
+          <div class="hint">העדכון מחליף את השיר אצל כל מי שפותח את הקישור.</div>
+        </div>
+        <button id="showNewBtn" type="button" style="width:100%;margin-top:10px;"></button>
       </div>
 
       <div class="hint" id="publishMsg" style="min-height:1.3em;"></div>
@@ -3051,17 +3051,6 @@
 
     document.getElementById("saveHtmlBtn").onclick = saveEditableHtmlFile;
 
-    document.getElementById("shareLinkBtn").onclick = async () => {
-      // Copy a link that opens this song on the website (works on iPhone)
-      const url = buildShareUrl();
-      const copied = await copyText(url);
-      if (copied) {
-        showToast(url.length > 6000 ? "הקישור הועתק, אבל הוא ארוך מאוד" : "קישור השיתוף הועתק");
-      } else {
-        window.prompt("העתק את הקישור:", url);
-      }
-    };
-
     editor.addEventListener("input", renderAll);
     document.getElementById("songTitle").addEventListener("input", renderAll);
     document.getElementById("songArtist").addEventListener("input", renderAll);
@@ -3139,10 +3128,10 @@
     updateLinkBanner();
     if (publishedSlugToLoad) loadPublishedSong(publishedSlugToLoad);
 
-    // ---- Publish dialog: short links, updates and edit links ----
+    // ---- Short link dialog: one choice, regular link or editor link ----
     const publishOverlay = document.getElementById("publishOverlay");
     const publishMsg = document.getElementById("publishMsg");
-    let publishLinks = null;   // {view, edit} links of the song shown in the dialog
+    let linkKind = "view";     // "view" or "edit"
     let updateArmed = false;   // the update button needs a second tap
 
     function setPublishMessage(text, color) {
@@ -3153,52 +3142,66 @@
       publishMsg.style.color = color;
     }
 
+    function existingSlugHere() {
+      // The published song this page belongs to (viewed or linked)
+      // :return: song name or empty text
+      return sharedViewActive ? viewingSlug : linkedSlug;
+    }
+
     function ownedSlugHere() {
       // The published song this page may update
       // :return: song name or empty text
-      const slug = sharedViewActive ? viewingSlug : linkedSlug;
+      const slug = existingSlugHere();
       return getOwnedKey(slug) ? slug : "";
     }
 
-    function showPublishLinks(slug) {
-      // Fill the "links" part of the dialog for a song this browser owns
-      // :param slug: song name
-      const key = getOwnedKey(slug);
-      publishLinks = { view: shareBase() + slug, edit: shareBase() + slug + "#edit=" + key };
-      document.getElementById("publishUrl").textContent = publishLinks.view;
-      document.getElementById("publishLinksBox").hidden = false;
-      document.getElementById("publishShareBtn").hidden = !navigator.share;
-    }
-
-    function updatePublishPreview() {
-      // Show the link the typed name would give
-      document.getElementById("publishPreview").textContent = shareBase() + slugify(document.getElementById("publishName").value);
+    function currentLink() {
+      // The link shown in the "existing link" panel
+      // :return: full short link (with the secret key for an editor link)
+      const slug = existingSlugHere();
+      let link = "";
+      if (slug) link = shareBase() + slug + (linkKind === "edit" && getOwnedKey(slug) ? "#edit=" + getOwnedKey(slug) : "");
+      return link;
     }
 
     function disarmUpdate() {
       // Put the update button back to its first state
       updateArmed = false;
-      document.getElementById("publishUpdateBtn").textContent = "עדכן את הקישור הקיים";
+      document.getElementById("publishUpdateBtn").textContent = "עדכן את הקישור עם השינויים שלי";
     }
 
-    function resetPublishDialog() {
-      // Starting state: update box only if this page is tied to an owned song
-      const owned = ownedSlugHere();
-      disarmUpdate();
-      publishLinks = null;
-      document.getElementById("publishLinksBox").hidden = true;
-      document.getElementById("publishUpdateBox").hidden = !owned;
-      document.getElementById("publishNewBox").hidden = false;
-      document.getElementById("publishNewTitle").textContent = owned ? "או פרסם אותו כקישור חדש:" : "בחר שם לשיר ופרסם אותו כקישור קצר.";
-      if (owned) {
-        document.getElementById("publishUpdateName").textContent = owned;
-        showPublishLinks(owned);
-      }
-      updatePublishPreview();
-      const go = document.getElementById("publishGoBtn");
-      go.disabled = !SONG_DB_URL;
+    function refreshExisting() {
+      // Fill the link panel for the current song
+      const slug = existingSlugHere();
+      const owned = Boolean(ownedSlugHere());
+      if (linkKind === "edit" && !owned) linkKind = "view";
+      document.getElementById("existingName").textContent = slug;
+      document.getElementById("kindView").classList.toggle("active", linkKind === "view");
+      document.getElementById("kindEdit").classList.toggle("active", linkKind === "edit");
+      document.getElementById("kindEdit").disabled = !owned;
+      document.getElementById("kindHint").textContent = linkKind === "edit"
+        ? "רק למי שסומכים עליו. מי שיש לו אותו יכול לשנות את השיר לכולם."
+        : "בטוח לשתף עם כולם. מי שיערוך אותו יערוך עותק משלו.";
+      document.getElementById("existingUrl").textContent = currentLink();
+      document.getElementById("existingShareBtn").hidden = !navigator.share;
+      document.getElementById("updateBox").hidden = !owned;
       document.getElementById("publishUpdateBtn").disabled = !SONG_DB_URL;
-      setPublishMessage(SONG_DB_URL ? "" : "קישורים קצרים עדיין לא הוגדרו באתר הזה.", "var(--danger)");
+      document.getElementById("showNewBtn").textContent = owned ? "פרסם כקישור נפרד חדש" : "פרסם את הגרסה שלי כקישור משלי";
+    }
+
+    function showPanel(which) {
+      // Show either the link panel or the "new link" panel
+      // :param which: "existing" or "new"
+      disarmUpdate();
+      document.getElementById("panelNew").hidden = which !== "new";
+      document.getElementById("panelExisting").hidden = which !== "existing";
+      document.getElementById("newBackBtn").hidden = !existingSlugHere();
+      if (which === "existing") refreshExisting();
+    }
+
+    function updatePublishPreview() {
+      // Show the link the typed name would give
+      document.getElementById("publishPreview").textContent = shareBase() + slugify(document.getElementById("publishName").value);
     }
 
     function closePublish() {
@@ -3215,11 +3218,20 @@
     }
 
     document.getElementById("publishBtn").onclick = () => {
-      // Open the dialog with a name taken from the song title
+      // Open on "existing link" when the song already has one, otherwise on "new link"
+      const hasExisting = Boolean(existingSlugHere());
       document.getElementById("publishName").value = slugify(document.getElementById("songTitle").value);
-      resetPublishDialog();
+      document.getElementById("publishGoBtn").disabled = !SONG_DB_URL;
+      linkKind = "view";
+      updatePublishPreview();
+      setPublishMessage(SONG_DB_URL ? "" : "קישורים קצרים עדיין לא הוגדרו באתר הזה.", "var(--danger)");
+      showPanel(hasExisting ? "existing" : "new");
       publishOverlay.classList.add("open");
     };
+    document.getElementById("showNewBtn").onclick = () => showPanel("new");
+    document.getElementById("newBackBtn").onclick = () => showPanel("existing");
+    document.getElementById("kindView").onclick = () => { linkKind = "view"; refreshExisting(); };
+    document.getElementById("kindEdit").onclick = () => { linkKind = "edit"; refreshExisting(); };
     document.getElementById("publishName").addEventListener("input", updatePublishPreview);
 
     document.getElementById("publishGoBtn").onclick = async () => {
@@ -3240,12 +3252,12 @@
         saveDraft();
         updateLinkBanner();
 
-        document.getElementById("publishUpdateBox").hidden = true;
-        document.getElementById("publishNewBox").hidden = true;
-        showPublishLinks(res.slug);
-        const copied = await copyText(publishLinks.view);
+        // Switch to the existing-link panel, which shows the new regular link
+        linkKind = "view";
+        showPanel("existing");
+        const copied = await copyText(currentLink());
         const renamed = res.slug !== base ? "השם \u00ab" + base + "\u00bb היה תפוס, לכן הקישור הוא \u00ab" + res.slug + "\u00bb. " : "";
-        setPublishMessage(renamed + (copied ? "הקישור לצפייה הועתק ✓" : "הקישור מוכן ✓"), "#15803d");
+        setPublishMessage(renamed + (copied ? "הקישור הועתק ✓" : "הקישור מוכן ✓"), "#15803d");
       } else {
         const texts = {
           taken: "כל השמות הקרובים תפוסים, נסה שם אחר.",
@@ -3253,8 +3265,8 @@
           error: "לא הצלחתי להתחבר. בדוק חיבור לאינטרנט ונסה שוב."
         };
         setPublishMessage(texts[res.reason] || texts.error, "var(--danger)");
-        go.disabled = false;
       }
+      go.disabled = !SONG_DB_URL;
     };
 
     document.getElementById("publishUpdateBtn").onclick = async () => {
@@ -3280,23 +3292,18 @@
         } else {
           setPublishMessage("לא הצלחתי להתחבר. בדוק חיבור לאינטרנט ונסה שוב.", "var(--danger)");
         }
-        btn.disabled = false;
+        btn.disabled = !SONG_DB_URL;
       }
     };
 
-    document.getElementById("publishCopyLinkBtn").onclick = async () => {
-      // Copy the view link
-      const ok = publishLinks ? await copyText(publishLinks.view) : false;
-      showToast(ok ? "קישור הצפייה הועתק" : "ההעתקה נכשלה");
+    document.getElementById("existingCopyBtn").onclick = async () => {
+      // Copy the selected link
+      const ok = await copyText(currentLink());
+      showToast(ok ? (linkKind === "edit" ? "קישור העורך הועתק. שלח אותו רק למי שסומכים עליו" : "הקישור הועתק") : "ההעתקה נכשלה");
     };
-    document.getElementById("publishCopyEditBtn").onclick = async () => {
-      // Copy the edit link (it contains the secret key)
-      const ok = publishLinks ? await copyText(publishLinks.edit) : false;
-      showToast(ok ? "קישור העריכה הועתק. שלח אותו רק למי שסומכים עליו" : "ההעתקה נכשלה");
-    };
-    document.getElementById("publishShareBtn").onclick = () => {
-      // Open the phone's share sheet with the view link
-      if (navigator.share && publishLinks) navigator.share({ title: document.getElementById("songTitle").value, url: publishLinks.view }).catch(() => {});
+    document.getElementById("existingShareBtn").onclick = () => {
+      // Open the phone's share sheet with the selected link
+      if (navigator.share) navigator.share({ title: document.getElementById("songTitle").value, url: currentLink() }).catch(() => {});
     };
     document.getElementById("publishCloseBtn").onclick = closePublish;
     publishOverlay.addEventListener("click", e => {
