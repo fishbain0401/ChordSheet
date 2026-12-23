@@ -258,6 +258,16 @@
 
     .confirm-actions.stack { flex-direction: column; }
 
+    .help-box { max-width: 440px; text-align: right; display: flex; flex-direction: column; max-height: 88vh; }
+    .help-box h3 { text-align: center; }
+    .help-body { overflow-y: auto; margin: 0 -6px 14px; padding: 0 6px; flex: 1 1 auto; -webkit-overflow-scrolling: touch; }
+    .help-body details { border: 1px solid var(--line); border-radius: 12px; background: #f8fafc; margin-bottom: 8px; }
+    .help-body summary { cursor: pointer; padding: 10px 12px; font-weight: 700; font-size: 0.95rem; color: var(--ink); }
+    .help-body details[open] summary { color: var(--accent); }
+    .help-body ul { margin: 0; padding: 0 28px 10px 14px; color: var(--ink); font-size: 0.88rem; line-height: 1.6; }
+    .help-body li { margin-bottom: 6px; }
+    .help-body code { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; font-size: 0.82rem; display: inline-block; unicode-bidi: isolate; }
+
     .link-banner { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; border-radius: 10px; padding: 8px 10px; font-size: 0.84rem; line-height: 1.45; }
     .link-banner button { background: #fff; border-color: #f59e0b; color: #92400e; padding: 4px 10px; font-size: 0.8rem; }
     .confirm-box { max-height: 92vh; overflow-y: auto; }
@@ -299,6 +309,11 @@
       background: #fff;
       border-color: var(--line);
     }
+
+    .pill-sep { width: 1px; height: 18px; background: var(--line); margin: 0 2px; flex-shrink: 0; }
+
+    .icon-btn:disabled { opacity: 0.35; cursor: default; }
+    .icon-btn:disabled:hover { background: transparent; color: var(--muted); border-color: transparent; }
 
     .trans-val {
       min-width: 36px;
@@ -515,6 +530,20 @@
       color: var(--danger);
     }
 
+    .suggest { margin: -4px 0 12px; }
+    .suggest-head { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .suggest-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sug-chip { display: inline-flex; align-items: center; gap: 2px; border: 1px dashed #bfdbfe; border-radius: 12px; background: #fff; padding: 2px 2px 2px 4px; }
+    .sug-chip.color { border-color: #5eead4; }
+    .sug-main { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 8px; border-radius: 9px; }
+    .sug-main:hover { background: var(--accent-soft); }
+    .sug-chip.color .sug-main:hover { background: var(--passing-soft); }
+    .sug-name { font-size: 0.88rem; font-weight: 700; color: var(--chord); direction: ltr; unicode-bidi: isolate; }
+    .sug-chip.color .sug-name { color: var(--passing); }
+    .sug-why { font-size: 0.66rem; color: var(--muted); white-space: nowrap; }
+    .sug-play { all: unset; cursor: pointer; width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; color: var(--muted); }
+    .sug-play:hover { background: #f1f5f9; color: var(--ink); }
+
     .chord-chip.active {
       background: var(--accent-soft);
       color: var(--accent);
@@ -573,6 +602,9 @@
     }
 
     .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       margin: 0 0 10px;
       font-size: 0.95rem;
       font-weight: 700;
@@ -582,6 +614,15 @@
     }
 
     .blank-spacer { height: 22px; }
+
+    .co-body { direction: ltr; width: fit-content; max-width: 100%; }
+    .section-block.chords-only.co-right .co-body { margin-left: auto; margin-right: 0; }
+    .section-block.chords-only.co-left .co-body { margin-left: 0; margin-right: auto; }
+    .section-block.chords-only .lyric-line { direction: ltr; justify-content: flex-start; }
+    body.view-mode .section-block.chords-only .token { min-height: 0; }
+    body.view-mode .section-block.chords-only .empty-dot, body.view-mode .section-block.chords-only .gap-slot { display: none; }
+    body.view-mode .section-block.chords-only .lyric-line { margin-bottom: 6px; }
+    .dir-arrow { display: flex; align-items: center; color: #cbd5e1; padding: 0 2px; margin-bottom: 2px; }
 
     .lyric-line {
       display: flex;
@@ -938,6 +979,16 @@
     </div>
 
     <div class="toolbar">
+      <div class="group-pill" aria-label="הוראות">
+        <button id="helpBtn" class="icon-btn" type="button" data-tip="הוראות" aria-label="הוראות">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9.5"></circle>
+            <path d="M9.4 9.2a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.4-2.6 4"></path>
+            <path d="M12 17.4h.01"></path>
+          </svg>
+        </button>
+      </div>
+
       <div class="group-pill" aria-label="בחירת כלי נגינה">
         <button id="modeGuitar" class="icon-btn active" type="button" data-tip="תצוגת גיטרה" aria-label="תצוגת גיטרה">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -960,15 +1011,16 @@
         <button id="transposeDown" class="trans-btn" type="button" title="הורד חצי טון">-0.5</button>
         <span id="transposeLabel" class="trans-val">0</span>
         <button id="transposeUp" class="trans-btn" type="button" title="העלה חצי טון">+0.5</button>
-      </div>
-
-      <div class="group-pill">
+        <span class="pill-sep" aria-hidden="true"></span>
         <button id="resetSongBtn" class="icon-btn" type="button" data-tip="איפוס טון" aria-label="איפוס טון">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
             <path d="M3 3v5h5"></path>
           </svg>
         </button>
+      </div>
+
+      <div class="group-pill">
         <button id="deleteSongBtn" class="icon-btn danger" type="button" data-tip="מחק שיר" aria-label="מחק שיר">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="3 6 5 6 21 6"></polyline>
@@ -1023,6 +1075,7 @@
       </div>
 
       <div class="chord-bar" id="palette"></div>
+      <div class="suggest" id="suggestions" hidden></div>
 
       <textarea id="editor" spellcheck="false" placeholder="כתוב או הדבק כאן את מילות השיר..."></textarea>
 
@@ -1134,6 +1187,75 @@
         <button id="publishCopyBtn" class="primary-btn" type="button" hidden>העתק קישור</button>
         <button id="publishShareBtn" type="button" hidden>שתף...</button>
         <button id="publishCloseBtn" type="button">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confirm-overlay" id="helpOverlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="confirm-box help-box">
+      <h3 id="helpTitle">הוראות</h3>
+      <div class="help-body">
+        <details open>
+          <summary>כתיבה ועריכה</summary>
+          <ul>
+            <li>הכפתור הכחול עם העיפרון (למטה) נכנס למצב עריכה, ו־✓ יוצא ממנו. האתר תמיד נפתח במצב צפייה.</li>
+            <li>כותבים או מדביקים את המילים בתיבת הטקסט. אקורד נכתב בסוגריים מרובעים, צמוד למילה שהוא מתחיל בה: <code dir="ltr">[Am]Hello [G]world</code> (באותו אופן בעברית)</li>
+            <li>אפשר גם בלי לכתוב סוגריים: במצב עריכה לוחצים על <b>מילה</b> כדי לשים עליה את האקורד שנבחר בפלטה.</li>
+            <li><b>+</b> בין שתי מילים מוסיף אקורד מעבר, כלומר אקורד בלי מילה (בצבע ירוק). בטקסט זה נכתב לבד: <code dir="ltr">[F#m]</code></li>
+            <li><b>×</b> ליד אקורד מוחק אותו (גם קליק ימני על האקורד).</li>
+            <li>לחיצה על אקורד בשיר, או בפלטה, מציגה את האצבוע שלו ומשמיעה אותו. אפשר גם אקורדים מורכבים כמו <code dir="ltr">D7b5</code>, <code dir="ltr">Amaj7#11</code>, <code dir="ltr">Dsus4</code>.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>חלקים בשיר ושורות אקורדים (מעבר, סולו...)</summary>
+          <ul>
+            <li>שורה נפרדת בצורה <code dir="ltr">{section: בית}</code> פותחת חלק חדש עם כותרת. כל מה שמתחתיה שייך לחלק עד הכותרת הבאה.</li>
+            <li>חלק שיש בו <b>רק אקורדים ובלי מילים</b> (מעבר, פתיחה, סולו, סיום) מוצג משמאל לימין, כי כך נגנים קוראים אקורדים. מעל האקורד הראשון מופיע חץ קטן שמראה את כיוון הקריאה. בטקסט עצמו הסדר לא משתנה.</li>
+            <li>הצד שבו יושבים האקורדים נקבע אוטומטית לפי <b>המילה הראשונה בשיר</b>: עברית מיישרת לימין, אנגלית לשמאל.</li>
+            <li>כדי לקבוע צד לחלק אחד בלבד, מוסיפים אחרי השם קו אנכי ואת הצד: <code dir="ltr">{section: מעבר | left}</code> או <code dir="ltr">{section: מעבר | right}</code>. אפשר לכתוב גם <code dir="ltr">שמאל</code> / <code dir="ltr">ימין</code>. הצד לא מוצג בכותרת, והוא משפיע רק על חלקים של אקורדים בלבד.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>פלטת האקורדים והצעות</summary>
+          <ul>
+            <li>בשדה "אקורד להזרקה" כותבים שם של אקורד ולוחצים <b>+</b>. האקורד האחרון שנוסף הוא הנבחר, והוא זה שמוזרק ללחיצות בשיר. <b>×</b> על אקורד מסיר אותו מהפלטה, ו"נקה" מרוקן את כולה.</li>
+            <li>מתחת לפלטה מופיעות <b>הצעות לאקורד הבא</b>, שימושי כשמלחינים. האתר מנחש את הסולם לפי כל האקורדים בפלטה (התגית "סולם Am" למשל) ומציע אקורדים שמתאימים לאקורד הנבחר.</li>
+            <li>צ'יפ כחול הוא אקורד מתוך הסולם. צ'יפ ירוק הוא "צבע": אקורד מבחוץ שנותן טעם, שאול מהסולם המקביל או דומיננטה שמושכת לאקורד בסולם. מתחת לשם כתוב הדרגה (למשל <code dir="ltr">V/vi</code>) והסיבה.</li>
+            <li>לחיצה על הצ'יפ מוסיפה אותו לפלטה, והרמקול הקטן משמיע אותו קודם. הניחוש פחות מדויק כשיש בפלטה אקורד אחד או שניים.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>טון, גיטרה ופסנתר</summary>
+          <ul>
+            <li><b>+0.5</b> ו־<b>-0.5</b> מעבירים את כל האקורדים חצי טון למעלה או למטה. המספר באמצע הוא ההזזה הנוכחית.</li>
+            <li>החץ המעגלי מחזיר לטון המקורי. הוא כבוי כשהטון הוא 0. זה לא מוחק את השיר.</li>
+            <li>המתג עם הגיטרה והפסנתר משנה גם את האצבועים וגם את הצליל.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>שמירה ושיתוף</summary>
+          <ul>
+            <li>השיר נשמר אוטומטית כטיוטה בדפדפן הזה. סגירה בטעות של הלשונית לא מוחקת כלום.</li>
+            <li>כפתור השרשרת יוצר קישור קצר לשיר. אם לא שינית כלום מאז הקישור האחרון, מקבלים את אותו קישור. אם שינית משהו (גם טון או גיטרה/פסנתר), נוצר קישור חדש עם מספר, למשל <code dir="ltr">שם2</code>. קישור ישן לא משתנה ולא נמחק.</li>
+            <li>כשפותחים קישור של חבר, הטיוטה שלך נשמרת בצד ולא נדרסת.</li>
+            <li>הדיסקט שומר את השיר כקובץ HTML שאפשר לפתוח במחשב. המדפסת מדפיסה, והפח מוחק את השיר (עם בקשת אישור).</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>בזמן נגינה</summary>
+          <ul>
+            <li>הפס הכהה בתחתית גולל את השיר לבד: <b>▶</b> מתחיל ועוצר, ו־<b>+</b> ו־<b>-</b> משנים את המהירות.</li>
+            <li>החצים בכרטיס השיר פותחים אותו במסך מלא.</li>
+          </ul>
+        </details>
+      </div>
+      <div class="confirm-actions">
+        <button id="helpCloseBtn" class="primary-btn" type="button">סגור</button>
       </div>
     </div>
   </div>
@@ -2178,7 +2300,7 @@
       document.getElementById("modalNotes").textContent = `Notes: ${chordNoteNames(chordName).join(" - ")}`;
       document.getElementById("modalPlayBtn").onclick = () => playChordSound(chordName);
       const modalDeleteBtn = document.getElementById("modalDeleteBtn");
-      modalDeleteBtn.style.display = state.isEditMode ? "" : "none";
+      modalDeleteBtn.style.display = (state.isEditMode && rawLineIdx !== null) ? "" : "none";
       modalDeleteBtn.onclick = () => {
         if (!state.isEditMode) return;
         if (state.modalTarget) {
@@ -2223,6 +2345,9 @@
           state.selectedChord = c;
           customChordInput.value = c;
           renderPalette();
+          // Show the fingering popup next to the re-rendered chip
+          const again = [...paletteEl.querySelectorAll(".chord-chip")].find(x => x.firstChild.textContent === c);
+          openModal(c, null, null, again ? again.firstChild : null);
         };
 
         const removeBtn = document.createElement("button");
@@ -2246,7 +2371,293 @@
         chip.appendChild(removeBtn);
         paletteEl.appendChild(chip);
       });
+      renderSuggestions();
       scheduleDraftSave();
+    }
+
+    // ---- Chord suggestions: guess the key from the palette, then rank the chords that can follow ----
+    const MAJOR_DEGREES = [
+      { semi: 0, q: "maj", roman: "I" }, { semi: 2, q: "min", roman: "ii" }, { semi: 4, q: "min", roman: "iii" },
+      { semi: 5, q: "maj", roman: "IV" }, { semi: 7, q: "maj", roman: "V" }, { semi: 9, q: "min", roman: "vi" },
+      { semi: 11, q: "dim", roman: "vii\u00b0" }
+    ];
+    const MINOR_DEGREES = [
+      { semi: 0, q: "min", roman: "i" }, { semi: 2, q: "dim", roman: "ii\u00b0" }, { semi: 3, q: "maj", roman: "III" },
+      { semi: 5, q: "min", roman: "iv" }, { semi: 7, q: "min", roman: "v" }, { semi: 8, q: "maj", roman: "VI" },
+      { semi: 10, q: "maj", roman: "VII" }
+    ];
+    // How natural a move sounds: MOVES[from degree][to degree], 0 to 1 (common pop/folk harmony)
+    const MAJOR_MOVES = [
+      { 3: 0.9, 4: 0.9, 5: 0.8, 1: 0.6, 2: 0.35, 6: 0.1 },
+      { 4: 1.0, 3: 0.4, 0: 0.3, 5: 0.3, 6: 0.15 },
+      { 5: 0.8, 3: 0.7, 1: 0.4, 4: 0.3 },
+      { 4: 0.9, 0: 0.7, 1: 0.5, 5: 0.4, 2: 0.2 },
+      { 0: 1.0, 5: 0.7, 3: 0.4, 2: 0.2, 1: 0.2 },
+      { 3: 0.9, 1: 0.6, 4: 0.6, 2: 0.4, 0: 0.3 },
+      { 0: 0.9, 2: 0.4, 5: 0.3 }
+    ];
+    const MINOR_MOVES = [
+      { 6: 0.8, 5: 0.8, 3: 0.7, 2: 0.6, 4: 0.4, 1: 0.2 },
+      { 4: 0.8, 0: 0.4, 3: 0.3 },
+      { 6: 0.8, 3: 0.7, 5: 0.6, 0: 0.4, 4: 0.3 },
+      { 4: 0.8, 0: 0.7, 6: 0.7, 5: 0.4, 2: 0.3 },
+      { 0: 0.9, 5: 0.6, 3: 0.4, 6: 0.4 },
+      { 6: 0.8, 2: 0.6, 3: 0.6, 4: 0.5, 0: 0.4 },
+      { 2: 0.8, 0: 0.8, 5: 0.6, 3: 0.3 }
+    ];
+    // "Color" chords from outside the key: w = base weight, boost = degrees that make it likelier, b = the boost
+    const COLOR_MAJOR = [
+      { semi: 10, q: "maj", roman: "\u266dVII", w: 0.35, boost: [0, 3, 4], b: 0.3, kind: "borrow" },
+      { semi: 8, q: "maj", roman: "\u266dVI", w: 0.3, boost: [0, 3], b: 0.25, kind: "borrow" },
+      { semi: 5, q: "min", roman: "iv", w: 0.3, boost: [3, 0], b: 0.3, kind: "borrow" },
+      { semi: 3, q: "maj", roman: "\u266dIII", w: 0.25, boost: [0, 5], b: 0.15, kind: "borrow" },
+      { semi: 2, q: "dom", roman: "V/V", w: 0.3, boost: [0, 3, 5, 1], b: 0.3, kind: "secdom" },
+      { semi: 4, q: "dom", roman: "V/vi", w: 0.3, boost: [0, 4, 2], b: 0.25, kind: "secdom" },
+      { semi: 9, q: "dom", roman: "V/ii", w: 0.25, boost: [0, 5], b: 0.2, kind: "secdom" },
+      { semi: 0, q: "dom", roman: "V/IV", w: 0.25, boost: [0], b: 0.3, kind: "secdom" },
+      { semi: 11, q: "dom", roman: "V/iii", w: 0.2, boost: [0, 5], b: 0.15, kind: "secdom" }
+    ];
+    const COLOR_MINOR = [
+      { semi: 7, q: "dom", roman: "V", w: 0.5, boost: [0, 3, 5, 1], b: 0.35, kind: "dom" },
+      { semi: 5, q: "maj", roman: "IV", w: 0.3, boost: [0, 6], b: 0.2, kind: "borrow" },
+      { semi: 0, q: "dom", roman: "V/iv", w: 0.25, boost: [0], b: 0.3, kind: "secdom" },
+      { semi: 2, q: "dom", roman: "V/VII", w: 0.25, boost: [6, 0], b: 0.15, kind: "secdom" },
+      { semi: 1, q: "maj", roman: "\u266dII", w: 0.2, boost: [0, 4], b: 0.1, kind: "borrow" }
+    ];
+    const SUGGEST_WHY = {
+      next: ["המשך טבעי", "מעבר נפוץ מהאקורד הנבחר"],
+      key: ["בסולם", "אקורד מתוך הסולם"],
+      borrow: ["צבע · שאול", "שאול מהסולם המקביל (מז'ור/מינור)"],
+      secdom: ["צבע · דומיננטה", "דומיננטה משנית: מושכת לאקורד בסולם"],
+      dom: ["צבע · דומיננטה", "דומיננטה: מושכת חזרה לטוניקה"]
+    };
+
+    function chordTriadClass(info) {
+      // Classify a chord by its third and fifth
+      // :param info: chord info from analyzeChord
+      // :return: "maj", "min", "dim", or "any" when there is no third (sus, power chords)
+      const third = info.tones.find(t => t.semi === 3 || t.semi === 4);
+      let cls = "any";
+      if (third) {
+        const fifth = info.tones.find(t => t.deg === 5);
+        if (third.semi === 4) cls = "maj";
+        else cls = (fifth && fifth.semi === 6) ? "dim" : "min";
+      }
+      return cls;
+    }
+
+    function isDominantChord(info) {
+      // A major third with a minor seventh (G7, D9, E13...)
+      // :param info: chord info
+      // :return: true for dominant-type chords
+      return info.tones.some(t => t.deg === 3 && t.semi === 4) && info.tones.some(t => t.deg === 7 && t.semi === 10);
+    }
+
+    function keyScore(infos, tonic, minor) {
+      // How well a list of chords fits one key
+      // :param infos: chord infos, newest first, oldest last
+      // :param tonic: tonic pitch class
+      // :param minor: true for a minor key
+      // :return: score (higher is a better fit)
+      const degs = minor ? MINOR_DEGREES : MAJOR_DEGREES;
+      let score = 0;
+      infos.forEach((info, idx) => {
+        const cls = chordTriadClass(info);
+        const rel = (info.rootPc - tonic + 12) % 12;
+        const hit = degs.find(d => d.semi === rel);
+        const fits = hit && (cls === "any" || cls === hit.q);
+        const borrowed = minor ? (rel === 5 && cls === "maj") : ((rel === 10 || rel === 8 || rel === 3) && cls === "maj") || (rel === 5 && cls === "min");
+        // A chord of the key counts most; a harmonic-minor V, a borrowed chord or a secondary dominant count a little
+        if (fits) score += 2;
+        else if (minor && rel === 7 && (cls === "maj" || cls === "any")) score += 1.5;
+        else if (borrowed) score += 0.7;
+        else if (isDominantChord(info) && degs.some(d => d.semi === (rel + 5) % 12)) score += 0.8;
+        else score -= 1.5;
+        // Having the tonic chord, and having it as the first chord, points to this key
+        const isTonic = rel === 0 && (cls === "any" || cls === (minor ? "min" : "maj"));
+        if (isTonic) score += 1;
+        if (isTonic && idx === infos.length - 1) score += 0.8;
+      });
+      return score;
+    }
+
+    function detectKey(infos) {
+      // Pick the most likely key for the palette
+      // :param infos: chord infos, newest first, oldest last
+      // :return: {tonic, minor}
+      let best = { tonic: infos[infos.length - 1].rootPc, minor: chordTriadClass(infos[infos.length - 1]) === "min" };
+      let bestScore = -Infinity;
+      [false, true].forEach(minor => {
+        for (let tonic = 0; tonic < 12; tonic++) {
+          const sc = keyScore(infos, tonic, minor);
+          if (sc > bestScore) { bestScore = sc; best = { tonic, minor }; }
+        }
+      });
+      return best;
+    }
+
+    function chordLabel(rootPc, q, flats, sevenths) {
+      // Write a chord name
+      // :param rootPc: root pitch class
+      // :param q: "maj", "min", "dim" or "dom"
+      // :param flats: true to write flats instead of sharps
+      // :param sevenths: true to add sevenths to triads
+      // :return: chord name such as Am, Fmaj7, G7, Bdim
+      const n = (flats ? NOTES_FLAT : NOTES_SHARP)[rootPc];
+      const forms = {
+        maj: sevenths ? "maj7" : "",
+        min: sevenths ? "m7" : "m",
+        dim: sevenths ? "m7b5" : "dim",
+        dom: "7"
+      };
+      return n + forms[q];
+    }
+
+    function suggestChords(names, reference) {
+      // Suggest chords that go with the palette and follow the reference chord
+      // :param names: palette chords, newest first, oldest last
+      // :param reference: the chord the suggestions should follow
+      // :return: {keyName, items:[{name, roman, kind, w}]} or null when no chord is understood
+      const infos = names.map(analyzeChord).filter(Boolean);
+      let result = null;
+      const refInfo = analyzeChord(reference) || infos[0];
+      if (infos.length && refInfo) {
+        // Find the key and how to spell the notes
+        const { tonic, minor } = detectKey(infos);
+        const flats = names.some(n => /^[A-G]b/.test(n)) ? true
+          : names.some(n => /^[A-G]#/.test(n)) ? false
+          : (minor ? [2, 7, 0, 5, 10, 3] : [5, 10, 3, 8, 1]).includes(tonic);
+        const degs = minor ? MINOR_DEGREES : MAJOR_DEGREES;
+        const moves = minor ? MINOR_MOVES : MAJOR_MOVES;
+        const colors = minor ? COLOR_MINOR : COLOR_MAJOR;
+        // Seventh chords in the palette (not just a dominant 7th) mean the song uses sevenths
+        const sevenths = infos.filter(i => i.tones.some(t => t.deg === 7) && !isDominantChord(i)).length * 2 >= infos.length;
+
+        // Remember which chords are already in the palette, so they are not suggested again
+        const sig = new Set();
+        infos.forEach(i => {
+          const cls = chordTriadClass(i);
+          if (cls === "any") { sig.add(i.rootPc + ":maj"); sig.add(i.rootPc + ":min"); }
+          else sig.add(i.rootPc + ":" + cls);
+          if (isDominantChord(i)) { sig.add(i.rootPc + ":dom"); sig.add(i.rootPc + ":maj"); }
+        });
+
+        // Where the reference chord sits in the key
+        const refCls = chordTriadClass(refInfo);
+        const refRel = (refInfo.rootPc - tonic + 12) % 12;
+        const refIdx = degs.findIndex(d => d.semi === refRel && (refCls === "any" || refCls === d.q));
+        const refIsDom = isDominantChord(refInfo);
+        const resolves = root => refIsDom && root === (refInfo.rootPc + 5) % 12;
+        const hasTonic = sig.has(tonic + ":" + degs[0].q);
+        const hasDominant = sig.has(((tonic + 7) % 12) + ":maj") || sig.has(((tonic + 7) % 12) + ":min");
+
+        // Chords of the key, ranked by how naturally they follow the reference chord
+        const items = [];
+        degs.forEach((d, i) => {
+          const root = (tonic + d.semi) % 12;
+          if (!sig.has(root + ":" + d.q)) {
+            let w = refIdx >= 0 ? (moves[refIdx][i] || 0.1) : 0.3;
+            if (resolves(root)) w = 1;
+            if (i === 0 && !hasTonic) w += 0.15;
+            if (i === 4 && !hasDominant) w += 0.1;
+            items.push({ name: chordLabel(root, d.q, flats, sevenths), roman: d.roman, kind: w >= 0.6 ? "next" : "key", w: Math.min(1, w) });
+          }
+        });
+
+        // Color chords from outside the key
+        colors.forEach(c => {
+          const root = (tonic + c.semi) % 12;
+          const q = (c.kind === "dom" && !sevenths) ? "maj" : c.q;
+          if (!sig.has(root + ":" + q)) {
+            let w = c.w + (c.boost.includes(refIdx) ? c.b : 0);
+            if (resolves(root)) w += 0.3;
+            // Lowered degrees (bVII, bVI...) are written with flats: Bb, not A#
+            items.push({ name: chordLabel(root, q, c.roman.charAt(0) === "\u266d" ? true : flats, sevenths && c.q !== "dom"), roman: c.roman, kind: c.kind, w });
+          }
+        });
+
+        // Keep the best six of the key and the best three colors, without repeats
+        const seen = new Set();
+        const pick = (list, max) => list.filter(x => !seen.has(x.name) && seen.add(x.name)).slice(0, max);
+        const byWeight = (a, b) => b.w - a.w;
+        const inKey = pick(items.filter(x => x.kind === "next" || x.kind === "key").sort(byWeight), 6);
+        const color = pick(items.filter(x => x.kind !== "next" && x.kind !== "key" && x.w >= 0.3).sort(byWeight), 3);
+        result = { keyName: (flats ? NOTES_FLAT : NOTES_SHARP)[tonic] + (minor ? "m" : ""), items: inKey.concat(color) };
+      }
+      return result;
+    }
+
+    function renderSuggestions() {
+      // Draw the suggestion chips under the palette
+      const box = document.getElementById("suggestions");
+      box.innerHTML = "";
+      const names = PALETTE.slice();
+      const reference = names.includes(state.selectedChord) ? state.selectedChord : names[0];
+      const result = names.length ? suggestChords(names, reference) : null;
+      box.hidden = !(result && result.items.length);
+
+      if (!box.hidden) {
+        // Heading with the guessed key
+        const head = document.createElement("div");
+        head.className = "suggest-head";
+        const title = document.createElement("span");
+        title.textContent = "הצעות לאקורד הבא";
+        const key = document.createElement("span");
+        key.className = "badge";
+        key.dir = "ltr";
+        key.textContent = "סולם " + result.keyName;
+        head.append(title, key);
+        box.appendChild(head);
+
+        // One chip per suggestion: tap adds it to the palette, the speaker plays it
+        const list = document.createElement("div");
+        list.className = "suggest-list";
+        result.items.forEach(item => {
+          const chip = document.createElement("div");
+          chip.className = "sug-chip" + ((item.kind === "next" || item.kind === "key") ? "" : " color");
+          chip.title = item.roman + " · " + SUGGEST_WHY[item.kind][1];
+
+          const add = document.createElement("button");
+          add.type = "button";
+          add.className = "sug-main";
+          const name = document.createElement("span");
+          name.className = "sug-name";
+          name.textContent = item.name;
+          const why = document.createElement("span");
+          why.className = "sug-why";
+          const roman = document.createElement("span");
+          roman.dir = "ltr";
+          roman.textContent = item.roman;
+          why.append(roman, " · " + SUGGEST_WHY[item.kind][0]);
+          add.append(name, why);
+          add.onclick = () => {
+            // Add to the palette and follow this chord from now on
+            if (!PALETTE.includes(item.name)) PALETTE.unshift(item.name);
+            state.selectedChord = item.name;
+            customChordInput.value = item.name;
+            renderPalette();
+          };
+
+          const play = document.createElement("button");
+          play.type = "button";
+          play.className = "sug-play";
+          play.setAttribute("aria-label", "השמע " + item.name);
+          play.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>';
+          play.onclick = e => { e.stopPropagation(); playChordSound(item.name); };
+
+          chip.append(add, play);
+          list.appendChild(chip);
+        });
+        box.appendChild(list);
+      }
+    }
+
+    function songIsHebrew() {
+      // Decide the song language from its first word
+      // :return: true when the first word starts with a Hebrew letter (also when there are no words)
+      const text = editor.value.replace(/\{[^}]*\}/g, " ").replace(/\[[^\]]*\]/g, " ");
+      const first = text.match(/[A-Za-z\u0590-\u05FF]/);
+      return !first || /[\u0590-\u05FF]/.test(first[0]);
     }
 
     function formatTranspose(semi) {
@@ -2259,6 +2670,7 @@
       document.getElementById("previewTitle").textContent = document.getElementById("songTitle").value || "ללא שם";
       document.getElementById("previewArtist").textContent = document.getElementById("songArtist").value || "";
       document.getElementById("transposeLabel").textContent = formatTranspose(state.transpose);
+      document.getElementById("resetSongBtn").disabled = state.transpose === 0;
       document.getElementById("activeModeBadge").textContent = "תצוגה: " + (state.mode === "piano" ? "פסנתר" : "גיטרה");
       document.getElementById("modeGuitar").classList.toggle("active", state.mode === "guitar");
       document.getElementById("modePiano").classList.toggle("active", state.mode === "piano");
@@ -2270,7 +2682,8 @@
 
       lines.forEach((rawLine, rawLineIdx) => {
         const trimmed = rawLine.trim();
-        const secMatch = trimmed.match(/^\{section:\s*(.+)\}$/);
+        // A section line may end with "| left" or "| right" (or שמאל / ימין) to choose the side of chord-only parts
+        const secMatch = trimmed.match(/^\{section:\s*(.+?)(?:\s*\|\s*(left|right|שמאל|ימין))?\s*\}$/i);
 
         if (secMatch) {
           currentBlock = document.createElement("div");
@@ -2278,6 +2691,7 @@
           const h = document.createElement("div");
           h.className = "section-title";
           h.textContent = secMatch[1];
+          if (secMatch[2]) currentBlock.dataset.side = /^(left|שמאל)$/i.test(secMatch[2]) ? "left" : "right";
           currentBlock.appendChild(h);
           preview.appendChild(currentBlock);
           return;
@@ -2374,6 +2788,28 @@
         });
 
         currentBlock.appendChild(row);
+      });
+
+      // A section with chords and no words reads left to right, sits on the side of the song's language,
+      // and has a small arrow right above its first chord
+      const rightSide = songIsHebrew();
+      preview.querySelectorAll(".section-block").forEach(block => {
+        const hasChords = block.querySelector(".chord-pill");
+        const hasWords = block.querySelector(".word-btn:not(.empty-dot)");
+        if (hasChords && !hasWords) {
+          const side = block.dataset.side || (rightSide ? "right" : "left");
+          block.classList.add("chords-only", side === "right" ? "co-right" : "co-left");
+          const body = document.createElement("div");
+          body.className = "co-body";
+          const arrow = document.createElement("span");
+          arrow.className = "dir-arrow";
+          arrow.title = "קריאה משמאל לימין";
+          arrow.innerHTML = '<svg viewBox="0 0 36 12" width="30" height="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h32"></path><path d="M28 1.5L34 6l-6 4.5"></path></svg>';
+          body.appendChild(arrow);
+          // Move everything except the title into the body
+          [...block.children].filter(c => !c.classList.contains("section-title")).forEach(c => body.appendChild(c));
+          block.appendChild(body);
+        }
       });
 
       diagramsEl.innerHTML = "";
@@ -2515,7 +2951,7 @@
     document.getElementById("modalCloseBtn").onclick = closePopover;
     document.addEventListener("click", e => {
       if (!popoverEl.classList.contains("open")) return;
-      if (popoverEl.contains(e.target) || e.target.closest(".chord-btn")) return;
+      if (popoverEl.contains(e.target) || e.target.closest(".chord-btn, .chord-chip")) return;
       closePopover();
     });
     function decodeStatePayload(raw) {
@@ -3154,6 +3590,23 @@
       if (navigator.share && currentLink) navigator.share({ title: document.getElementById("songTitle").value, url: currentLink }).catch(() => {});
     };
     document.getElementById("publishCloseBtn").onclick = closePublish;
+
+    // ---- Instructions window ----
+    const helpOverlay = document.getElementById("helpOverlay");
+    function closeHelp() {
+      // Hide the instructions window
+      helpOverlay.classList.remove("open");
+    }
+    document.getElementById("helpBtn").onclick = () => helpOverlay.classList.add("open");
+    document.getElementById("helpCloseBtn").onclick = closeHelp;
+    helpOverlay.addEventListener("click", e => {
+      // Clicking the dark backdrop closes the window
+      if (e.target === helpOverlay) closeHelp();
+    });
+    document.addEventListener("keydown", e => {
+      // Escape closes the window
+      if (e.key === "Escape") closeHelp();
+    });
     publishOverlay.addEventListener("click", e => {
       // Clicking the dark backdrop closes the dialog
       if (e.target === publishOverlay) closePublish();
